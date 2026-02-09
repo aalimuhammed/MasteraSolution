@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Mastera.API/Mastera.API.csproj" />
+    <Project Path="src/Mastera.Application/Mastera.Application.csproj" />
+    <Project Path="src/Mastera.Domain/Mastera.Domain.csproj" />
+    <Project Path="src/Mastera.Infrastructure/Mastera.Infrastructure.csproj" />
+    <Project Path="src/Mastera.Service/Mastera.Service.csproj" />
+  </Folder>
+</Solution>

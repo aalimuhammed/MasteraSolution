@@ -1,0 +1,199 @@
+﻿using Mastera.Application.Abstraction;
+using Mastera.Application.Common;
+using Mastera.Application.DTO;
+using Mastera.Domain.Entities;
+using Mastera.Infrastructure.InfrastructureDb;
+using Microsoft.EntityFrameworkCore;
+
+namespace Mastera.Infrastructure.Repository
+{
+    internal class BusinessPartnerRepository : IBusinessPartnerRepository
+    {
+        private readonly MasteraDbContext _dbContext;
+        private readonly IFileServices _fileServices;
+        public BusinessPartnerRepository(MasteraDbContext db, IFileServices fileServices)
+        {
+            _dbContext = db;
+            _fileServices = fileServices;
+        }
+        public async Task<BusinessPartnerDetailsDTO> GetBusinessPartnerDetailsById
+            (Guid id, CancellationToken cancellationToken = default)
+        {
+            var data = await _dbContext.BusinessPartners
+                    .Where(bp => bp.Id == id)
+                    .Select(bp => new
+                    {
+                        bp.Class,
+                        bp.Name3,
+                        bp.BlockReason,
+                        BPGroup = bp.BusinessGroup,
+                        Telephone1 = bp.Phone1,
+                        Telephone2 = bp.Phone2,
+                        FaxNumber = bp.Fax,
+                        Address = bp.Street,
+                        bp.TaxStatus,
+                        TaxId = bp.SearchTerm1,
+                        CommercialTaxId = bp.SearchTerm2,
+                        bp.Status,
+
+                        TaxIdValidFrom = bp.Identifications
+                            .Where(i =>
+                                i.IdentificationType == "Tax ID" &&
+                                i.ValidFrom != null)
+                            .OrderBy(i => i.ValidFrom)
+                            .Select(i => i.ValidFrom)
+                            .FirstOrDefault(),
+
+                        TaxIdValidTo = bp.Identifications
+                            .Where(i =>
+                                i.IdentificationType == "Tax ID" &&
+                                i.ValidTo != null)
+                            .OrderByDescending(i => i.ValidTo)
+                            .Select(i => i.ValidTo)
+                            .FirstOrDefault(),
+
+                        CommercialIdValidFrom = bp.Identifications
+                            .Where(i =>
+                                i.IdentificationType == "CR ID" &&
+                                i.ValidFrom != null)
+                            .OrderBy(i => i.ValidFrom)
+                            .Select(i => i.ValidFrom)
+                            .FirstOrDefault(),
+
+                        CommercialIdValidTo = bp.Identifications
+                            .Where(i =>
+                                i.IdentificationType == "CR ID" &&
+                                i.ValidTo != null)
+                            .OrderByDescending(i => i.ValidTo)
+                            .Select(i => i.ValidTo)
+                            .FirstOrDefault()
+                    })
+                    .AsNoTracking()
+                    .FirstOrDefaultAsync(cancellationToken);
+
+                        if (data == null)
+                            return null;
+
+                        return new BusinessPartnerDetailsDTO
+                        {
+                            Class = data.Class,
+                            Name3 = data.Name3,
+                            BlockReason = data.BlockReason,
+                            BPGroup = data.BPGroup,
+                            Telephone1 = data.Telephone1,
+                            Telephone2 = data.Telephone2,
+                            FaxNumber = data.FaxNumber,
+                            Address = data.Address,
+                            TaxStatus = data.TaxStatus,
+                            TaxId = data.TaxId,
+                            CommercialTaxId = data.CommercialTaxId,
+                            Status = data.Status,
+
+                            TaxIdValidFrom = data.TaxIdValidFrom.HasValue
+                                ? DateOnly.FromDateTime(data.TaxIdValidFrom.Value)
+                                : null,
+
+                            TaxIdValidTo = data.TaxIdValidTo.HasValue
+                                ? DateOnly.FromDateTime(data.TaxIdValidTo.Value)
+                                : null,
+
+                            CommercialIdValidFrom = data.CommercialIdValidFrom.HasValue
+                                ? DateOnly.FromDateTime(data.CommercialIdValidFrom.Value)
+                                : null,
+
+                            CommercialIdValidTo = data.CommercialIdValidTo.HasValue
+                                ? DateOnly.FromDateTime(data.CommercialIdValidTo.Value)
+                                : null,
+
+                            TaxIdExpireOn = BuildExpireStatus(data.TaxIdValidTo),
+                            CommercialTaxIdExpireOn = BuildExpireStatus(data.CommercialIdValidTo)
+                        };
+        }
+
+        public async Task<PaginatedResult<BusinessPartner>> GetPaginatedBusinessPartners
+            (SearchRequest searchRequest, CancellationToken cancellationToken = default)
+        {
+            var lastCursorId = searchRequest.lastCursorId;
+            var pageSize = searchRequest.pageSize;
+
+            var query = _dbContext.BusinessPartners.AsQueryable();
+
+            if (!string.IsNullOrWhiteSpace(searchRequest.IndustryName))
+            {
+                query = query.Where(a => a.Indicator == searchRequest.IndustryName);
+            }
+
+            if (!string.IsNullOrWhiteSpace(searchRequest.VendorName))
+            {
+                query = query.Where(a => a.Name1 == searchRequest.VendorName);
+            }
+
+            if (!string.IsNullOrWhiteSpace(searchRequest.SAPCode))
+            {
+                query = query.Where(a => a.PartnerNumber == searchRequest.SAPCode);
+            }
+
+            if (!string.IsNullOrWhiteSpace(searchRequest.CompanyCode))
+            {
+                query = query.Where(a => a.CompanyCode == searchRequest.CompanyCode);
+            }
+
+            if (!string.IsNullOrWhiteSpace(searchRequest.CommercialId))
+            {
+                query = query.Where(a => a.SearchTerm1 == searchRequest.CommercialId);
+            }
+
+            if (searchRequest.lastCursorId.HasValue)
+            {
+                query = query.Where(p => p.CursorId > lastCursorId.Value);
+            }
+
+            query = query.OrderBy(p => p.CursorId);
+
+            var items = await query.Take(pageSize + 1).ToListAsync(cancellationToken);
+
+            var result = new PaginatedResult<BusinessPartner>
+            {
+                Items = items.Take(pageSize).ToList(),
+                HasNextPage = items.Count > pageSize
+            };
+
+            if (result.HasNextPage)
+            {
+                result.NextCursor = items.Last().CursorId.ToString();
+            }
+
+            return result;
+        }
+
+        public Task<bool> UpdateExisitingFileAsync(BusinessPartnerUploadFileDTO dto, CancellationToken cancellationToken = default)
+        {
+            throw new NotImplementedException();
+        }
+
+        public Task<bool> UploadFileAsync(BusinessPartnerUploadFileDTO dto, CancellationToken cancellationToken = default)
+        {
+            throw new NotImplementedException();
+        }
+
+        public Task<string> ViewUploadedFile(Guid businessPartnerId, CancellationToken cancellationToken = default)
+        {
+            throw new NotImplementedException();
+        }
+        private static string? BuildExpireStatus(DateTime? validTo)
+        {
+            if (!validTo.HasValue)
+                return null;
+
+            var today = DateOnly.FromDateTime(DateTime.Today);
+            var validToDate = DateOnly.FromDateTime(validTo.Value);
+
+            var daysLeft = validToDate.DayNumber - today.DayNumber;
+
+            return daysLeft < 0
+                ? "Expire"
+                : $"{daysLeft} days left";
+        }
+
+    }
+}
