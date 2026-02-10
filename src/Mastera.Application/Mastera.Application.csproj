@@ -15,8 +15,4 @@
     <ProjectReference Include="..\Mastera.Domain\Mastera.Domain.csproj" />
   </ItemGroup>
 
-  <ItemGroup>
-    <Folder Include="CQRS\Command\Handlers\" />
-  </ItemGroup>
-
 </Project>

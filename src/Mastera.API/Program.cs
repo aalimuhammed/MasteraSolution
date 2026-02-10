@@ -11,7 +11,7 @@ builder.Services.AddSwaggerGen();
 
 builder.Services
       .AddApplication()
-      .AddInfrastructure(builder.Configuration);
+      .AddInfrastructure(builder.Configuration , builder.Environment.ContentRootPath);
 
 var app = builder.Build();
 
@@ -25,6 +25,10 @@ if (app.Environment.IsDevelopment())
 
 
 app.UseHttpsRedirection();
+app.UseCors(policy => policy.AllowAnyHeader()
+                                    .AllowAnyMethod()
+                                    .SetIsOriginAllowed(origin => true)
+                                    .AllowCredentials());
 
 app.UseAuthorization();
 

@@ -9,12 +9,13 @@ namespace Mastera.Application.Abstraction
         Task<PaginatedResult<BusinessPartner>> GetPaginatedBusinessPartners(
         SearchRequest searchRequest,
         CancellationToken cancellationToken = default);
-        Task<BusinessPartnerDetailsDTO> GetBusinessPartnerDetailsById(Guid id, CancellationToken cancellationToken = default);
-        Task<bool> UploadFileAsync(BusinessPartnerUploadFileDTO dto, 
+        Task<BusinessPartnerDetailsDTO> GetBusinessPartnerDetailsById
+            (Guid id, CancellationToken cancellationToken = default);
+        Task<bool> UploadFileAsync(string fileName, BusinessPartnerUploadFileDTO dto, 
             CancellationToken cancellationToken = default);
         Task<string> ViewUploadedFile(Guid businessPartnerId, 
             CancellationToken cancellationToken = default);
-        Task<bool> UpdateExisitingFileAsync(BusinessPartnerUploadFileDTO dto, 
+        Task<bool> UpdateExisitingFileAsync(string fileName , BusinessPartnerUploadFileDTO dto, 
             CancellationToken cancellationToken = default);
     }
 }

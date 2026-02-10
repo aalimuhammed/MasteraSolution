@@ -33,6 +33,7 @@ namespace Mastera.Domain.Entities
         public string? SearchTerm2 { get;set; } = string.Empty;
         public string? TaxStatus { get; set; } = string.Empty;
         public string? Status { get; set; } = string.Empty;
+        public bool IsFileAttached { get; set; } = false;
 
         // === Navigation ===
         public List<BusinessPartnerIdentification> Identifications { get; set; } = new();

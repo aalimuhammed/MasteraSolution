@@ -10,11 +10,9 @@ namespace Mastera.Infrastructure.Repository
     internal class BusinessPartnerRepository : IBusinessPartnerRepository
     {
         private readonly MasteraDbContext _dbContext;
-        private readonly IFileServices _fileServices;
-        public BusinessPartnerRepository(MasteraDbContext db, IFileServices fileServices)
+        public BusinessPartnerRepository(MasteraDbContext db)
         {
             _dbContext = db;
-            _fileServices = fileServices;
         }
         public async Task<BusinessPartnerDetailsDTO> GetBusinessPartnerDetailsById
             (Guid id, CancellationToken cancellationToken = default)
@@ -109,7 +107,6 @@ namespace Mastera.Infrastructure.Repository
                             CommercialTaxIdExpireOn = BuildExpireStatus(data.CommercialIdValidTo)
                         };
         }
-
         public async Task<PaginatedResult<BusinessPartner>> GetPaginatedBusinessPartners
             (SearchRequest searchRequest, CancellationToken cancellationToken = default)
         {
@@ -125,7 +122,10 @@ namespace Mastera.Infrastructure.Repository
 
             if (!string.IsNullOrWhiteSpace(searchRequest.VendorName))
             {
-                query = query.Where(a => a.Name1 == searchRequest.VendorName);
+                query = query.Where(a =>
+                             a.Name1 == searchRequest.VendorName ||
+                             a.Name2 == searchRequest.VendorName
+                         );
             }
 
             if (!string.IsNullOrWhiteSpace(searchRequest.SAPCode))
@@ -138,9 +138,9 @@ namespace Mastera.Infrastructure.Repository
                 query = query.Where(a => a.CompanyCode == searchRequest.CompanyCode);
             }
 
-            if (!string.IsNullOrWhiteSpace(searchRequest.CommercialId))
+            if (!string.IsNullOrWhiteSpace(searchRequest.TaxId))
             {
-                query = query.Where(a => a.SearchTerm1 == searchRequest.CommercialId);
+                query = query.Where(a => a.SearchTerm1 == searchRequest.TaxId);
             }
 
             if (searchRequest.lastCursorId.HasValue)
@@ -165,20 +165,49 @@ namespace Mastera.Infrastructure.Repository
 
             return result;
         }
-
-        public Task<bool> UpdateExisitingFileAsync(BusinessPartnerUploadFileDTO dto, CancellationToken cancellationToken = default)
+        public async Task<bool> UpdateExisitingFileAsync
+            (string fileName, 
+            BusinessPartnerUploadFileDTO dto, 
+            CancellationToken cancellationToken = default)
         {
-            throw new NotImplementedException();
+            var businessPartner = await _dbContext.BusinessPartners
+                                   .FirstOrDefaultAsync(bp => bp.Id == dto.BusinessPartnerId)!;
+
+            businessPartner.FileName = fileName;
+            UpdateBusinessPartner(businessPartner, cancellationToken);
+            return true;
         }
-
-        public Task<bool> UploadFileAsync(BusinessPartnerUploadFileDTO dto, CancellationToken cancellationToken = default)
+        public async Task<bool> UploadFileAsync
+            (string fileName, 
+            BusinessPartnerUploadFileDTO dto, 
+            CancellationToken cancellationToken = default)
         {
-            throw new NotImplementedException();
+            var businessPartner = await _dbContext.BusinessPartners
+                                    .FirstOrDefaultAsync(bp => bp.Id == dto.BusinessPartnerId)!;
+
+            businessPartner.FileName = fileName;
+            businessPartner.IsFileAttached = true;
+            UpdateBusinessPartner(businessPartner, cancellationToken);
+            return true;
         }
-
-        public Task<string> ViewUploadedFile(Guid businessPartnerId, CancellationToken cancellationToken = default)
+        public async Task<string> ViewUploadedFile
+            (Guid businessPartnerId, CancellationToken cancellationToken = default)
         {
-            throw new NotImplementedException();
+            var businessPartner = await _dbContext.BusinessPartners
+                                   .Where(x => x.IsFileAttached)
+                                   .FirstOrDefaultAsync(bp => bp.Id == businessPartnerId);
+
+            if (businessPartner is null)
+            {
+                throw new KeyNotFoundException("No file attached for this business partner.");
+            }
+
+            return businessPartner.FileName;
+        }
+        private void UpdateBusinessPartner
+            (BusinessPartner businessPartner, CancellationToken cancellationToken = default)
+        {
+            _dbContext.BusinessPartners.Update(businessPartner);
         }
         private static string? BuildExpireStatus(DateTime? validTo)
         {
@@ -194,6 +223,5 @@ namespace Mastera.Infrastructure.Repository
                 ? "Expire"
                 : $"{daysLeft} days left";
         }
-
     }
 }

@@ -4,13 +4,10 @@ using Mastera.Infrastructure.InfrastructureDb;
 using Mastera.Infrastructure.Repository;
 using Mastera.Infrastructure.Services;
 using Mastera.Infrastructure.UOW;
-using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
-using Microsoft.IdentityModel.Tokens;
-using System.Text;
 
 namespace Mastera.Infrastructure.Extensions
 {
@@ -18,7 +15,8 @@ namespace Mastera.Infrastructure.Extensions
     {
         public static IServiceCollection AddInfrastructure(
                 this IServiceCollection services,
-                IConfiguration configuration)
+                IConfiguration configuration , 
+                string contentRootPath)
         {
             var defaultConnectionString = configuration.GetConnectionString("DefaultConnection");
 
@@ -59,6 +57,10 @@ namespace Mastera.Infrastructure.Extensions
             //    };
             //});
             //services.AddAuthorization();
+
+            var attachmentFolder = Path.Combine(contentRootPath, "Attachments");
+            Directory.CreateDirectory(attachmentFolder);
+
             return services;
         }
     }

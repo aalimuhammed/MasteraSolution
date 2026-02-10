@@ -67,6 +67,10 @@ namespace Mastera.Infrastructure.Migrations
                         .HasColumnType("longtext")
                         .HasColumnName("indicator");
 
+                    b.Property<bool>("IsFileAttached")
+                        .HasColumnType("tinyint(1)")
+                        .HasColumnName("is_file_attached");
+
                     b.Property<string>("Name1")
                         .IsRequired()
                         .HasColumnType("longtext")
