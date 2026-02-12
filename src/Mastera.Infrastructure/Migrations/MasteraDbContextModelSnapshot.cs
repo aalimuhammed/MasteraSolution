@@ -42,11 +42,6 @@ namespace Mastera.Infrastructure.Migrations
                         .HasColumnType("longtext")
                         .HasColumnName("class");
 
-                    b.Property<string>("CompanyCode")
-                        .IsRequired()
-                        .HasColumnType("varchar(255)")
-                        .HasColumnName("company_code");
-
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime(6)")
                         .HasColumnName("created_at");
@@ -120,13 +115,14 @@ namespace Mastera.Infrastructure.Migrations
                     b.HasKey("Id")
                         .HasName("pk_business_partners");
 
-                    b.HasIndex("PartnerNumber", "CompanyCode")
-                        .HasDatabaseName("ix_business_partners_partner_number_company_code");
+                    b.HasIndex("PartnerNumber")
+                        .IsUnique()
+                        .HasDatabaseName("ix_business_partners_partner_number");
 
                     b.ToTable("business_partners", (string)null);
                 });
 
-            modelBuilder.Entity("Mastera.Domain.Entities.BusinessPartnerIdentification", b =>
+            modelBuilder.Entity("Mastera.Domain.Entities.BusinessPartnerCompany", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -141,6 +137,38 @@ namespace Mastera.Infrastructure.Migrations
                         .IsRequired()
                         .HasColumnType("varchar(255)")
                         .HasColumnName("company_code");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("PartnerNumber")
+                        .IsRequired()
+                        .HasColumnType("varchar(255)")
+                        .HasColumnName("partner_number");
+
+                    b.HasKey("Id")
+                        .HasName("pk_business_partner_companies");
+
+                    b.HasIndex("BusinessPartnerId")
+                        .HasDatabaseName("ix_business_partner_companies_business_partner_id");
+
+                    b.HasIndex("PartnerNumber", "CompanyCode")
+                        .HasDatabaseName("ix_business_partner_companies_partner_number_company_code");
+
+                    b.ToTable("business_partner_companies", (string)null);
+                });
+
+            modelBuilder.Entity("Mastera.Domain.Entities.BusinessPartnerIdentification", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("char(36)")
+                        .HasColumnName("id");
+
+                    b.Property<Guid?>("BusinessPartnerId")
+                        .HasColumnType("char(36)")
+                        .HasColumnName("business_partner_id");
 
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime(6)")
@@ -183,10 +211,60 @@ namespace Mastera.Infrastructure.Migrations
                     b.HasIndex("BusinessPartnerId")
                         .HasDatabaseName("ix_business_partner_identifications_business_partner_id");
 
-                    b.HasIndex("PartnerNumber", "CompanyCode")
-                        .HasDatabaseName("ix_business_partner_identifications_partner_number_company_code");
+                    b.HasIndex("PartnerNumber")
+                        .HasDatabaseName("ix_business_partner_identifications_partner_number");
 
                     b.ToTable("business_partner_identifications", (string)null);
+                });
+
+            modelBuilder.Entity("Mastera.Domain.Entities.BusinessPartnerIndustry", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("char(36)")
+                        .HasColumnName("id");
+
+                    b.Property<Guid?>("BusinessPartnerId")
+                        .HasColumnType("char(36)")
+                        .HasColumnName("business_partner_id");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("Industry")
+                        .IsRequired()
+                        .HasColumnType("longtext")
+                        .HasColumnName("industry");
+
+                    b.Property<string>("IndustryCode")
+                        .IsRequired()
+                        .HasColumnType("varchar(255)")
+                        .HasColumnName("industry_code");
+
+                    b.Property<string>("PartnerNumber")
+                        .IsRequired()
+                        .HasColumnType("varchar(255)")
+                        .HasColumnName("partner_number");
+
+                    b.HasKey("Id")
+                        .HasName("pk_business_partner_industries");
+
+                    b.HasIndex("BusinessPartnerId")
+                        .HasDatabaseName("ix_business_partner_industries_business_partner_id");
+
+                    b.HasIndex("PartnerNumber", "IndustryCode")
+                        .HasDatabaseName("ix_business_partner_industries_partner_number_industry_code");
+
+                    b.ToTable("business_partner_industries", (string)null);
+                });
+
+            modelBuilder.Entity("Mastera.Domain.Entities.BusinessPartnerCompany", b =>
+                {
+                    b.HasOne("Mastera.Domain.Entities.BusinessPartner", null)
+                        .WithMany("Companies")
+                        .HasForeignKey("BusinessPartnerId")
+                        .HasConstraintName("fk_business_partner_companies_business_partners_business_partne");
                 });
 
             modelBuilder.Entity("Mastera.Domain.Entities.BusinessPartnerIdentification", b =>
@@ -197,9 +275,21 @@ namespace Mastera.Infrastructure.Migrations
                         .HasConstraintName("fk_business_partner_identifications_business_partners_business_");
                 });
 
+            modelBuilder.Entity("Mastera.Domain.Entities.BusinessPartnerIndustry", b =>
+                {
+                    b.HasOne("Mastera.Domain.Entities.BusinessPartner", null)
+                        .WithMany("Industries")
+                        .HasForeignKey("BusinessPartnerId")
+                        .HasConstraintName("fk_business_partner_industries_business_partners_business_partn");
+                });
+
             modelBuilder.Entity("Mastera.Domain.Entities.BusinessPartner", b =>
                 {
+                    b.Navigation("Companies");
+
                     b.Navigation("Identifications");
+
+                    b.Navigation("Industries");
                 });
 #pragma warning restore 612, 618
         }

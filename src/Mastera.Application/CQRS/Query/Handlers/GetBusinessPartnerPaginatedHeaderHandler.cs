@@ -27,7 +27,6 @@ namespace Mastera.Application.CQRS.Query.Handlers
                 {
                     Id = bp.Id,
                     BPSAPCode = bp.PartnerNumber,
-                    CompanyCode = bp.CompanyCode,
                     Name1 = bp.Name1,
                     Name2 = bp.Name2,
                     SearchTerm1 = bp.SearchTerm1,

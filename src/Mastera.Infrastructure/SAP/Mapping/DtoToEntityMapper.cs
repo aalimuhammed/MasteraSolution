@@ -10,7 +10,6 @@ namespace Mastera.Infrastructure.SAP.Mapping
             var bp = new BusinessPartner
             {
                 PartnerNumber = dto.Partner,
-                CompanyCode = dto.CompanyCode,
                 Name1 = dto.Name1,
                 Name2 = string.IsNullOrWhiteSpace(dto.Name2) ? null : dto.Name2,
                 Name3 = string.IsNullOrWhiteSpace(dto.Name3) ? null : dto.Name3,
@@ -35,13 +34,31 @@ namespace Mastera.Infrastructure.SAP.Mapping
                 bp.Identifications.Add(new BusinessPartnerIdentification
                 {
                     PartnerNumber = id.Partner,
-                    CompanyCode = id.CompanyCode,
                     IdentificationType = id.IdentificationType,
                     IdentificationNumber = id.IdentificationNumber,
                     Desc = string.IsNullOrWhiteSpace(id.Desc) ? null : id.Desc,
                     EntryDate = id.EntryDate,
                     ValidFrom = id.ValidFrom,
                     ValidTo = id.ValidTo
+                });
+            }
+
+            foreach (var id in dto.Companies?.Results ?? Enumerable.Empty<ZbpCompanyDto>())
+            {
+                bp.Companies.Add(new BusinessPartnerCompany
+                {
+                    PartnerNumber = id.Partner,
+                    CompanyCode = id.CompanyCode
+                });
+            }
+
+            foreach (var id in dto.Industries?.Results ?? Enumerable.Empty<ZbpIndustryDto>())
+            {
+                bp.Industries.Add(new BusinessPartnerIndustry
+                {
+                    PartnerNumber = id.Partner,
+                    Industry = id.Industry,
+                    IndustryCode = id.IndustryCode
                 });
             }
 

@@ -1,5 +1,6 @@
-using Mastera.Infrastructure.Extensions;
 using Mastera.Application.Extensions;
+using Mastera.Infrastructure.Extensions;
+using Microsoft.AspNetCore.Diagnostics;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -29,6 +30,36 @@ app.UseCors(policy => policy.AllowAnyHeader()
                                     .AllowAnyMethod()
                                     .SetIsOriginAllowed(origin => true)
                                     .AllowCredentials());
+
+app.UseExceptionHandler(appError =>
+{
+    appError.Run(async context =>
+    {
+        context.Response.ContentType = "application/json";
+
+        var exception = context.Features
+            .Get<IExceptionHandlerFeature>()?.Error;
+
+        if (exception is KeyNotFoundException)
+        {
+            context.Response.StatusCode = StatusCodes.Status404NotFound;
+
+            await context.Response.WriteAsJsonAsync(new
+            {
+                message = exception.Message
+            });
+
+            return;
+        }
+
+        context.Response.StatusCode = StatusCodes.Status500InternalServerError;
+
+        await context.Response.WriteAsJsonAsync(new
+        {
+            message = "An unexpected error occurred."
+        });
+    });
+});
 
 app.UseAuthorization();
 

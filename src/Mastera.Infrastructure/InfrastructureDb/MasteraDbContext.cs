@@ -11,13 +11,25 @@ namespace Mastera.Infrastructure.InfrastructureDb
 
         public DbSet<BusinessPartner> BusinessPartners { get; set; } = null!;
         public DbSet<BusinessPartnerIdentification> BusinessPartnerIdentifications { get; set; } = null!;
+        public DbSet<BusinessPartnerCompany> BusinessPartnerCompanies { get; set; } = null!;
+        public DbSet<BusinessPartnerIndustry> BusinessPartnerIndustries { get; set; } = null!;
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
-            modelBuilder.Entity<BusinessPartner>().HasIndex(b => new { b.PartnerNumber, b.CompanyCode });
-            //modelBuilder.Entity<BusinessPartnerItem>().HasIndex(i => new { i.PartnerNumber, i.CompanyCode });
-            modelBuilder.Entity<BusinessPartnerIdentification>().HasIndex(i => new { i.PartnerNumber, i.CompanyCode });
+
+            modelBuilder.Entity<BusinessPartner>()
+                .HasIndex(b => new { b.PartnerNumber })
+                .IsUnique();
+
+            modelBuilder.Entity<BusinessPartnerIdentification>()
+                .HasIndex(i => new { i.PartnerNumber });
+
+            modelBuilder.Entity<BusinessPartnerCompany>()
+               .HasIndex(i => new { i.PartnerNumber , i.CompanyCode });
+
+            modelBuilder.Entity<BusinessPartnerIndustry>()
+               .HasIndex(i => new { i.PartnerNumber , i.IndustryCode});
 
             //modelBuilder.ApplyConfigurationsFromAssembly(typeof(MasteraDbContext).Assembly);
             //base.OnModelCreating(modelBuilder);

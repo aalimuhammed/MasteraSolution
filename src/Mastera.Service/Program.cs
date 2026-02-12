@@ -69,8 +69,7 @@ public class SapImporter
                 var existing = await _db.BusinessPartners
                     .Include(b => b.Identifications)
                     .FirstOrDefaultAsync(b =>
-                        b.PartnerNumber == entity.PartnerNumber &&
-                        b.CompanyCode == entity.CompanyCode,
+                        b.PartnerNumber == entity.PartnerNumber,
                         cancellationToken);
 
                 if (existing == null)
@@ -101,7 +100,15 @@ public class SapImporter
                     _db.BusinessPartnerIdentifications
                         .RemoveRange(existing.Identifications);
 
+                    _db.BusinessPartnerCompanies
+                        .RemoveRange(existing.Companies);
+
+                    _db.BusinessPartnerIndustries
+                        .RemoveRange(existing.Industries);
+
                     existing.Identifications = entity.Identifications;
+                    existing.Companies = entity.Companies;
+                    existing.Industries = entity.Industries;
                 }
             }
 

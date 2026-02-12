@@ -13,7 +13,7 @@ namespace Mastera.Application.Abstraction
             (Guid id, CancellationToken cancellationToken = default);
         Task<bool> UploadFileAsync(string fileName, BusinessPartnerUploadFileDTO dto, 
             CancellationToken cancellationToken = default);
-        Task<string> ViewUploadedFile(Guid businessPartnerId, 
+        Task<string> GetUploadedFile(Guid businessPartnerId, 
             CancellationToken cancellationToken = default);
         Task<bool> UpdateExisitingFileAsync(string fileName , BusinessPartnerUploadFileDTO dto, 
             CancellationToken cancellationToken = default);

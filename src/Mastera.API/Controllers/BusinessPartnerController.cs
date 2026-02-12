@@ -12,9 +12,11 @@ namespace Mastera.API.Controllers;
 public class BusinessPartnerController : ControllerBase
 {
     private readonly IMediator _mediator;
-    public BusinessPartnerController(IMediator mediator)
+    private readonly IWebHostEnvironment _environment;
+    public BusinessPartnerController(IMediator mediator, IWebHostEnvironment environment)
     {
         _mediator = mediator;
+        _environment = environment;
     }
 
     [HttpGet("get-partners")]
@@ -29,10 +31,19 @@ public class BusinessPartnerController : ControllerBase
         return Ok(result);
     }
 
-    [HttpGet("{id}")]
+    [HttpGet("get-partner-details/{id}")]
     public async Task<IActionResult> GetBusinessPartnerDetailsById
         (Guid id , CancellationToken cancellationToken)
     {
+        try
+        {
+
+        }
+        catch (Exception)
+        {
+
+            throw;
+        }
         var query = new GetBusinessPartnerDetailsByIdQuery(id);
         
         var result = await _mediator.SendQueryAsync<GetBusinessPartnerDetailsByIdQuery, 
@@ -65,5 +76,52 @@ public class BusinessPartnerController : ControllerBase
         }
 
         return Ok("File uploaded successfully.");
+    }
+
+
+    [HttpPost("edit-upload-file")]
+    public async Task<IActionResult> EditUploadeFileAsync
+       ([FromForm] BusinessPartnerUploadFileDTO dto, CancellationToken cancellationToken)
+    {
+        if (dto.Attachments == null || dto.Attachments.Length == 0)
+        {
+            return BadRequest("Attachment is required and must not be empty.");
+        }
+        var query = new UpdateUploadedFileForBusinessPartnerCommand(dto);
+
+        var result = await _mediator.SendCommandAsync<UpdateUploadedFileForBusinessPartnerCommand, bool>
+            (query, cancellationToken);
+
+        if (!result)
+        {
+            return StatusCode(500, "An error occurred while uploading the file.");
+        }
+
+        return Ok("File Updated successfully.");
+    }
+
+    [HttpGet("view-file/{id}")]
+    public async Task<IActionResult> DownloadAttachedFile(Guid id , CancellationToken cancellationToken)
+    {
+        var query = new GetFileNameByIdForBusinessPartnerQuery(id);
+
+        var fileName = await _mediator.SendQueryAsync<GetFileNameByIdForBusinessPartnerQuery, string>
+          (query, cancellationToken);
+
+        return DownloadFile(fileName);
+    }
+    private IActionResult DownloadFile(string fileName)
+    {
+        if (string.IsNullOrWhiteSpace(fileName))
+            return BadRequest("Filename is required.");
+
+        var uploadsPath = Path.Combine(_environment.WebRootPath, "Attachments");
+        var fullPath = Path.Combine(uploadsPath, fileName);
+
+        if (!System.IO.File.Exists(fullPath))
+            return NotFound("Attachment file not found.");
+
+        var fileBytes = System.IO.File.ReadAllBytes(fullPath);
+        return File(fileBytes, "application/pdf", fileName);
     }
 }

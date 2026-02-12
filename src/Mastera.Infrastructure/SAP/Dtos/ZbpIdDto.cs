@@ -10,8 +10,8 @@ namespace Mastera.Infrastructure.SAP.Dtos
         [JsonProperty("Partner")]
         public string Partner { get; set; } = string.Empty;
 
-        [JsonProperty("Bukrs")]
-        public string CompanyCode { get; set; } = string.Empty;
+        //[JsonProperty("Bukrs")]
+        //public string CompanyCode { get; set; } = string.Empty;
 
         [JsonProperty("Type")]
         public string IdentificationType { get; set; } = string.Empty;

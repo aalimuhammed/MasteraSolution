@@ -6,7 +6,7 @@ namespace Mastera.Domain.Entities
     {
         // === Keys ===
         public string PartnerNumber { get; set; } = string.Empty;
-        public string CompanyCode { get; set; } = string.Empty;
+        //public string CompanyCode { get; set; } = string.Empty;
 
         // === Names ===
         public string Name1 { get; set; } = string.Empty;
@@ -37,5 +37,7 @@ namespace Mastera.Domain.Entities
 
         // === Navigation ===
         public List<BusinessPartnerIdentification> Identifications { get; set; } = new();
+        public List<BusinessPartnerCompany> Companies { get; set; } = new();
+        public List<BusinessPartnerIndustry> Industries { get; set; } = new();
     }
 }

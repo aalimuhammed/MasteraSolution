@@ -1,5 +1,4 @@
 ﻿using Newtonsoft.Json;
-using System.Text.Json.Serialization;
 
 namespace Mastera.Infrastructure.SAP.Dtos
 {
@@ -61,5 +60,11 @@ namespace Mastera.Infrastructure.SAP.Dtos
 
         [JsonProperty("ZBP_IDSSET")]
         public SapODataResult<ZbpIdDto> Identifications { get; set; } = new();
+
+        [JsonProperty("ZBP_COMPANYSET")]
+        public SapODataResult<ZbpCompanyDto> Companies { get; set; } = new();
+
+        [JsonProperty("ZBP_INDUSTRYSET")]
+        public SapODataResult<ZbpIndustryDto> Industries { get; set; } = new();
     }
 }

@@ -9,5 +9,7 @@
         public string? TaxId { get; set; }
         public string? IndustryName { get; set; }
         public string? CompanyCode { get; set; }
+        public string? Industry { get;set; }
+        public bool? BlockedOnly { get; set; }
     }
 }

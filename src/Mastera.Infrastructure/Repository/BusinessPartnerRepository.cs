@@ -135,12 +135,24 @@ namespace Mastera.Infrastructure.Repository
 
             if (!string.IsNullOrWhiteSpace(searchRequest.CompanyCode))
             {
-                query = query.Where(a => a.CompanyCode == searchRequest.CompanyCode);
+                query = query.Include(a => a.Companies)
+                             .Where(a => a.Companies.Any(c => c.CompanyCode == searchRequest.CompanyCode));
+            }
+
+            if (!string.IsNullOrWhiteSpace(searchRequest.Industry))
+            {
+                query = query.Include(a => a.Industries)
+                             .Where(a => a.Industries.Any(c => c.IndustryCode == searchRequest.Industry));
             }
 
             if (!string.IsNullOrWhiteSpace(searchRequest.TaxId))
             {
                 query = query.Where(a => a.SearchTerm1 == searchRequest.TaxId);
+            }
+
+            if (searchRequest.BlockedOnly.HasValue && searchRequest.BlockedOnly.Value == true)
+            {
+                query = query.Where(a => a.Status == "Blocked");
             }
 
             if (searchRequest.lastCursorId.HasValue)
@@ -190,19 +202,18 @@ namespace Mastera.Infrastructure.Repository
             UpdateBusinessPartner(businessPartner, cancellationToken);
             return true;
         }
-        public async Task<string> ViewUploadedFile
+        public async Task<string> GetUploadedFile
             (Guid businessPartnerId, CancellationToken cancellationToken = default)
         {
-            var businessPartner = await _dbContext.BusinessPartners
-                                   .Where(x => x.IsFileAttached)
-                                   .FirstOrDefaultAsync(bp => bp.Id == businessPartnerId);
+            var fileName = await _dbContext.BusinessPartners
+                           .Where(bp => bp.Id == businessPartnerId && bp.IsFileAttached)
+                           .Select(bp => bp.FileName)
+                           .FirstOrDefaultAsync(cancellationToken);
 
-            if (businessPartner is null)
-            {
+            if (fileName is null)
                 throw new KeyNotFoundException("No file attached for this business partner.");
-            }
 
-            return businessPartner.FileName;
+            return fileName;
         }
         private void UpdateBusinessPartner
             (BusinessPartner businessPartner, CancellationToken cancellationToken = default)
