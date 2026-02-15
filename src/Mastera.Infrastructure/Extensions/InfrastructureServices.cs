@@ -3,6 +3,7 @@ using Mastera.Infrastructure.Authentication;
 using Mastera.Infrastructure.InfrastructureDb;
 using Mastera.Infrastructure.Repository;
 using Mastera.Infrastructure.Services;
+using Mastera.Infrastructure.Setting;
 using Mastera.Infrastructure.UOW;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
@@ -27,12 +28,15 @@ namespace Mastera.Infrastructure.Extensions
                 .EnableSensitiveDataLogging()
                 .LogTo(Console.WriteLine, LogLevel.Information));
 
-           // services.Configure<EmailSettings>(configuration.GetSection("EmailSettings"));
+            services.Configure<EmailSettings>(configuration.GetSection("EmailSettings"));
 
             services.AddScoped<IBusinessPartnerRepository, BusinessPartnerRepository>();
+            services.AddScoped<IUserRepository ,  UserRepository>();
             services.AddScoped<IUnitOfWork, UnitOfWork>();
             services.AddScoped<IFileServices, FileServices>();
-           // services.AddScoped<IEmailServices, EmailServices>();
+
+            services.AddTransient<IPasswordServices, PasswordServices>();
+            services.AddScoped<IEmailServices, EmailServices>();
 
             services.AddSingleton<IJWTGenerator, JWTGenerator>();
             //services.AddTransient<IPasswordService, PasswordServices>();

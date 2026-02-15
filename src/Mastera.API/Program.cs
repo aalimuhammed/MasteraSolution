@@ -1,6 +1,9 @@
 using Mastera.Application.Extensions;
 using Mastera.Infrastructure.Extensions;
+using Mastera.Infrastructure.InfrastructureDb;
+using Mastera.Infrastructure.Seeds;
 using Microsoft.AspNetCore.Diagnostics;
+using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -28,7 +31,20 @@ if (app.Environment.IsDevelopment())
     app.UseSwagger();
     app.UseSwaggerUI();
 }
-
+try
+{
+    using (var scope = app.Services.CreateScope())
+    {
+        var context = scope.ServiceProvider.GetRequiredService<MasteraDbContext>();
+        context.Database.Migrate();
+        await SeedData.Initialize(context);
+    }
+}
+catch (Exception ex)
+{
+    Console.WriteLine($"An error occurred during migration: {ex.Message}");
+    throw;
+}
 
 app.UseHttpsRedirection();
 app.UseCors(policy => policy.AllowAnyHeader()

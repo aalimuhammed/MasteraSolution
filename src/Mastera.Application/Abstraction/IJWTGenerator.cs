@@ -1,7 +1,9 @@
-﻿namespace Mastera.Application.Abstraction
+﻿using Mastera.Domain.Enums;
+
+namespace Mastera.Application.Abstraction
 {
     public interface IJWTGenerator
     {
-        string CreateToken(Guid userId, int? expirationInMinutes = null);
+        string CreateToken(Guid userId, SysUserRoles role);
     }
 }

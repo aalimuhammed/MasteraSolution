@@ -13,7 +13,7 @@ namespace Mastera.Infrastructure.InfrastructureDb
         public DbSet<BusinessPartnerIdentification> BusinessPartnerIdentifications { get; set; } = null!;
         public DbSet<BusinessPartnerCompany> BusinessPartnerCompanies { get; set; } = null!;
         public DbSet<BusinessPartnerIndustry> BusinessPartnerIndustries { get; set; } = null!;
-
+        public DbSet<SysUsers> SysUsers { get; set; } = null!;
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
@@ -30,6 +30,35 @@ namespace Mastera.Infrastructure.InfrastructureDb
 
             modelBuilder.Entity<BusinessPartnerIndustry>()
                .HasIndex(i => new { i.PartnerNumber , i.IndustryCode});
+
+            modelBuilder.Entity<SysUsers>()
+                .Property(e => e.Email)
+                .IsRequired(true)
+                .HasMaxLength(50);
+
+            modelBuilder.Entity<SysUsers>()
+                .Property(e => e.FullName)
+                .IsRequired(true)
+                .HasMaxLength(50);
+
+            modelBuilder.Entity<SysUsers>()
+               .Property(e => e.Password)
+               .IsRequired(true)
+               .HasMaxLength(255);
+
+            modelBuilder.Entity<SysUsers>()
+               .Property(e => e.CompanyCode)
+               .IsRequired(true)
+               .HasMaxLength(20);
+
+            modelBuilder.Entity<SysUsers>()
+               .Property(e => e.Roles)
+               .HasConversion<int>()
+               .IsRequired(true)
+               .HasMaxLength(20);
+
+            modelBuilder.Entity<SysUsers>()
+               .HasIndex(i => new { i.Email });
 
             //modelBuilder.ApplyConfigurationsFromAssembly(typeof(MasteraDbContext).Assembly);
             //base.OnModelCreating(modelBuilder);

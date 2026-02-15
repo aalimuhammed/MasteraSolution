@@ -259,6 +259,59 @@ namespace Mastera.Infrastructure.Migrations
                     b.ToTable("business_partner_industries", (string)null);
                 });
 
+            modelBuilder.Entity("Mastera.Domain.Entities.SysUsers", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("char(36)")
+                        .HasColumnName("id");
+
+                    b.Property<string>("CompanyCode")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("varchar(20)")
+                        .HasColumnName("company_code");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("Email")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("varchar(50)")
+                        .HasColumnName("email");
+
+                    b.Property<string>("FullName")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("varchar(50)")
+                        .HasColumnName("full_name");
+
+                    b.Property<string>("Password")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("varchar(255)")
+                        .HasColumnName("password");
+
+                    b.Property<int>("Roles")
+                        .HasMaxLength(20)
+                        .HasColumnType("int")
+                        .HasColumnName("roles");
+
+                    b.Property<bool>("isActive")
+                        .HasColumnType("tinyint(1)")
+                        .HasColumnName("is_active");
+
+                    b.HasKey("Id")
+                        .HasName("pk_sys_users");
+
+                    b.HasIndex("Email")
+                        .HasDatabaseName("ix_sys_users_email");
+
+                    b.ToTable("sys_users", (string)null);
+                });
+
             modelBuilder.Entity("Mastera.Domain.Entities.BusinessPartnerCompany", b =>
                 {
                     b.HasOne("Mastera.Domain.Entities.BusinessPartner", null)
