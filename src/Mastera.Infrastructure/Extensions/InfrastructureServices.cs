@@ -5,10 +5,13 @@ using Mastera.Infrastructure.Repository;
 using Mastera.Infrastructure.Services;
 using Mastera.Infrastructure.Setting;
 using Mastera.Infrastructure.UOW;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
+using Microsoft.IdentityModel.Tokens;
+using System.Text;
 
 namespace Mastera.Infrastructure.Extensions
 {
@@ -41,26 +44,26 @@ namespace Mastera.Infrastructure.Extensions
             services.AddSingleton<IJWTGenerator, JWTGenerator>();
             //services.AddTransient<IPasswordService, PasswordServices>();
 
-            //var jwtSection = configuration.GetSection("JwtSettings");
-            //services.Configure<JwtSettings>(jwtSection);
-            //var jwtSettings = jwtSection.Get<JwtSettings>();
+            var jwtSection = configuration.GetSection("JwtSettings");
+            services.Configure<JwtSettings>(jwtSection);
+            var jwtSettings = jwtSection.Get<JwtSettings>();
 
-            //services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
-            //.AddJwtBearer(options =>
-            //{
-            //    options.TokenValidationParameters = new TokenValidationParameters
-            //    {
-            //        ValidateIssuerSigningKey = true,
-            //        IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtSettings!.Secret)),
-            //        ValidateIssuer = true,
-            //        ValidIssuer = jwtSettings.Issuer,
-            //        ValidateAudience = true,
-            //        ValidAudience = jwtSettings.Audience,
-            //        ValidateLifetime = true,
-            //        ClockSkew = TimeSpan.Zero
-            //    };
-            //});
-            //services.AddAuthorization();
+            services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+            .AddJwtBearer(options =>
+            {
+                options.TokenValidationParameters = new TokenValidationParameters
+                {
+                    ValidateIssuerSigningKey = true,
+                    IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtSettings!.Secret)),
+                    ValidateIssuer = true,
+                    ValidIssuer = jwtSettings.Issuer,
+                    ValidateAudience = true,
+                    ValidAudience = jwtSettings.Audience,
+                    ValidateLifetime = true,
+                    ClockSkew = TimeSpan.Zero
+                };
+            });
+            services.AddAuthorization();
 
             var attachmentFolder = Path.Combine(contentRootPath, "Attachments");
             Directory.CreateDirectory(attachmentFolder);

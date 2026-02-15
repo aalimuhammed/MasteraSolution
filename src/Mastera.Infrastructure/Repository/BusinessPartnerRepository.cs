@@ -64,7 +64,13 @@ namespace Mastera.Infrastructure.Repository
                                 i.ValidTo != null)
                             .OrderByDescending(i => i.ValidTo)
                             .Select(i => i.ValidTo)
-                            .FirstOrDefault()
+                            .FirstOrDefault(),
+
+                        // Combine Companies
+                        //Companies = string.Join(",", bp.Companies.Select(c => c.CompanyCode)),
+
+                        //// Combine Industries
+                        //Industries = string.Join(",", bp.Industries.Select(i => i.Industry))
                     })
                     .AsNoTracking()
                     .FirstOrDefaultAsync(cancellationToken);

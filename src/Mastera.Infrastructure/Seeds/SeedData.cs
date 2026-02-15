@@ -22,10 +22,20 @@ namespace Mastera.Infrastructure.Seeds
                       new SysUsers
                       {
                           FullName = "Karim Mousa",
-                          Email = "	karim.mousa@siac-construction.com",
-                          Password = BCrypt.Net.BCrypt.HashPassword("123456789"),
+                          Email = "karim.mousa@siac-construction.com",
+                          Password = BCrypt.Net.BCrypt.HashPassword("123456"),
                           Roles = SysUserRoles.Admin,
-                      }
+                          isActive = true
+                      },
+
+                       new SysUsers
+                       {
+                           FullName = "Abdelrahman Ali",
+                           Email = "abdelrahman.ali@siac-construction.com",
+                           Password = BCrypt.Net.BCrypt.HashPassword("123456"),
+                           Roles = SysUserRoles.Employee,
+                           isActive = true
+                       }
                   );
                 await context.SaveChangesAsync();
             }
