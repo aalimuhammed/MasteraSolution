@@ -17,5 +17,9 @@ namespace Mastera.Application.Abstraction
             CancellationToken cancellationToken = default);
         Task<bool> UpdateExisitingFileAsync(string fileName , BusinessPartnerUploadFileDTO dto, 
             CancellationToken cancellationToken = default);
+        Task<int> GetMaxCursorId(CancellationToken cancellationToken = default);
+        Task AddAsync(BusinessPartner businessPartner, CancellationToken cancellationToken = default);
+        Task<BusinessPartner?> GetByPartnerNumberWithDetailsAsync(string partnerId, CancellationToken cancellationToken = default);
+        void ReplaceChildCollections(BusinessPartner existing, BusinessPartner updated);
     }
 }

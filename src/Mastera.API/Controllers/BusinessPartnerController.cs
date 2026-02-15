@@ -3,6 +3,8 @@ using Mastera.Application.Common.Mediator;
 using Mastera.Application.CQRS.Command;
 using Mastera.Application.CQRS.Query;
 using Mastera.Application.DTO;
+using Mastera.Infrastructure.SAP.Dtos;
+using Mastera.Infrastructure.SAP.Mapping;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Mastera.API.Controllers;
@@ -17,6 +19,23 @@ public class BusinessPartnerController : ControllerBase
     {
         _mediator = mediator;
         _environment = environment;
+    }
+
+    [HttpPost("sync")]
+    public async Task<IActionResult> SyncFromSap(
+           [FromBody] BusinessPartnerSyncDto request,
+           CancellationToken cancellationToken)
+    {
+        var command = new CreateBusinessPartnerCommand(request);
+
+        var result = await _mediator.SendCommandAsync<CreateBusinessPartnerCommand,bool>
+            (command, cancellationToken);
+
+        return Ok(new
+        {
+            Message = "Business partners processed successfully",
+            Success = result
+        });
     }
 
     [HttpGet("get-partners")]

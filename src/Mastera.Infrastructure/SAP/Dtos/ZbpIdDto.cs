@@ -43,7 +43,6 @@ namespace Mastera.Infrastructure.SAP.Dtos
         private static DateTime? ParseODataDate(string? raw)
         {
             if (string.IsNullOrWhiteSpace(raw)) return null;
-            // expected like: "/Date(1577836800000)/"
             var start = raw.IndexOf("Date(", StringComparison.OrdinalIgnoreCase);
             if (start < 0) return null;
             var open = raw.IndexOf('(', start);

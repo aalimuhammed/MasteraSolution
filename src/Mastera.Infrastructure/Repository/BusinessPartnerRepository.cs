@@ -234,5 +234,43 @@ namespace Mastera.Infrastructure.Repository
                 ? "Expire"
                 : $"{daysLeft} days left";
         }
+
+        public async Task<int> GetMaxCursorId(CancellationToken cancellationToken = default)
+        {
+            return await _dbContext.BusinessPartners.MaxAsync(x => x.CursorId, cancellationToken);
+        }
+        public async Task<BusinessPartner?> GetByPartnerNumberWithDetailsAsync(string partnerId, CancellationToken cancellationToken = default)
+        {
+            var existing = await _dbContext.BusinessPartners
+                   .Include(b => b.Identifications)
+                   .Include(b => b.Companies)
+                   .Include(b => b.Industries)
+                   .FirstOrDefaultAsync(b =>
+                       b.PartnerNumber == partnerId,
+                       cancellationToken);
+
+            return existing;
+        }
+
+        public async Task AddAsync(BusinessPartner businessPartner, CancellationToken cancellationToken = default)
+        {
+            await _dbContext.BusinessPartners .AddAsync(businessPartner, cancellationToken);
+        }
+        public void ReplaceChildCollections(BusinessPartner existing, BusinessPartner updated)
+        {
+
+            _dbContext.BusinessPartnerIdentifications
+                    .RemoveRange(existing.Identifications);
+
+            _dbContext.BusinessPartnerCompanies
+                    .RemoveRange(existing.Companies);
+
+            _dbContext.BusinessPartnerIndustries
+                    .RemoveRange(existing.Industries);
+
+            existing.Identifications = updated.Identifications;
+            existing.Companies = updated.Companies;
+            existing.Industries = updated.Industries;
+        }
     }
 }
