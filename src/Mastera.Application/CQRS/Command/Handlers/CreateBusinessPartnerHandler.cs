@@ -25,18 +25,11 @@ namespace Mastera.Application.CQRS.Command.Handlers
                     request.BusinessPartnerSyncDtos.PartnerNumber,
                     cancellationToken);
 
+            var updatedEntity = request.BusinessPartnerSyncDtos
+                        .ToBusinessEntity();
+
             if (existing != null)
             {
-                var updatedEntity = request.BusinessPartnerSyncDtos
-                            .ToBusinessEntity();
-
-                if (updatedEntity.Companies.Any() || 
-                    updatedEntity.Industries.Any() || 
-                    updatedEntity.Identifications.Any())
-                {
-
-                    _businessPartnerRepository.ReplaceChildCollections(existing, updatedEntity);
-                }
 
                 existing.Name1 = updatedEntity.Name1;
                 existing.Name2 = updatedEntity.Name2;
@@ -54,9 +47,7 @@ namespace Mastera.Application.CQRS.Command.Handlers
                 existing.Status = updatedEntity.Status;
                 existing.Class = updatedEntity.Class;
 
-               // _businessPartnerRepository.UpdateBusinessPartner(existing);
-
-               // throw new DuplicateNameException("Cannot have Duplicated Partner Number");
+                _businessPartnerRepository.ReplaceChildCollections(existing, updatedEntity);
             }
             else
             {
@@ -68,14 +59,10 @@ namespace Mastera.Application.CQRS.Command.Handlers
                     maxCursor = 1;
                 }
 
-                var entity = request.BusinessPartnerSyncDtos
-                    .ToBusinessEntity();
-
-                entity.CursorId = (int)(maxCursor + 1);
+                updatedEntity.CursorId = (int)(maxCursor + 1);
 
                 await _businessPartnerRepository
-                    .AddAsync(entity, cancellationToken);
-
+                    .AddAsync(updatedEntity, cancellationToken);
             }
 
             await _unitOfWork.SaveChangesAsync(cancellationToken);
