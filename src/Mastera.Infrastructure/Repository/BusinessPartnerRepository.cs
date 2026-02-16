@@ -247,14 +247,15 @@ namespace Mastera.Infrastructure.Repository
         {
             return await _dbContext.BusinessPartners.MaxAsync(x => x.CursorId, cancellationToken);
         }
-        public async Task<BusinessPartner?> GetByPartnerNumberWithDetailsAsync(string partnerId, CancellationToken cancellationToken = default)
+        public async Task<BusinessPartner?> GetByPartnerNumberWithDetailsAsync(
+            string partnerId, CancellationToken cancellationToken = default)
         {
             var existing = await _dbContext.BusinessPartners
                    .Include(b => b.Identifications)
                    .Include(b => b.Companies)
                    .Include(b => b.Industries)
                    .FirstOrDefaultAsync(b =>
-                       b.PartnerNumber == partnerId,
+                       b.PartnerNumber.ToLower().Trim() == partnerId.ToLower().Trim(),
                        cancellationToken);
 
             return existing;
@@ -266,7 +267,6 @@ namespace Mastera.Infrastructure.Repository
         }
         public void ReplaceChildCollections(BusinessPartner existing, BusinessPartner updated)
         {
-
             _dbContext.BusinessPartnerIdentifications
                     .RemoveRange(existing.Identifications);
 
@@ -276,9 +276,24 @@ namespace Mastera.Infrastructure.Repository
             _dbContext.BusinessPartnerIndustries
                     .RemoveRange(existing.Industries);
 
-            existing.Identifications = updated.Identifications;
-            existing.Companies = updated.Companies;
-            existing.Industries = updated.Industries;
+            existing.Identifications.Clear();
+            existing.Companies.Clear();
+            existing.Industries.Clear();
+
+            foreach (var item in updated.Identifications)
+            {
+                existing.Identifications.Add(item);
+            }
+
+            foreach (var item in updated.Companies)
+            {
+                existing.Companies.Add(item);
+            }
+
+            foreach (var item in updated.Industries)
+            {
+                existing.Industries.Add(item);
+            }
         }
     }
 }
