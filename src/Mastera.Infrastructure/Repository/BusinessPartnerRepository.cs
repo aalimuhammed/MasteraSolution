@@ -22,7 +22,7 @@ namespace Mastera.Infrastructure.Repository
                     .Select(bp => new
                     {
                         bp.Class,
-                        bp.Name3,
+                        bp.Name1,
                         bp.BlockReason,
                         BPGroup = bp.BusinessGroup,
                         Telephone1 = bp.Phone1,
@@ -67,10 +67,10 @@ namespace Mastera.Infrastructure.Repository
                             .FirstOrDefault(),
 
                         // Combine Companies
-                        //Companies = string.Join(",", bp.Companies.Select(c => c.CompanyCode)),
+                        Companies = string.Join(",", bp.Companies.Select(c => c.CompanyCode)),
 
                         //// Combine Industries
-                        //Industries = string.Join(",", bp.Industries.Select(i => i.Industry))
+                        Industries = string.Join(",", bp.Industries.Select(i => i.Industry))
                     })
                     .AsNoTracking()
                     .FirstOrDefaultAsync(cancellationToken);
@@ -81,7 +81,7 @@ namespace Mastera.Infrastructure.Repository
                         return new BusinessPartnerDetailsDTO
                         {
                             Class = data.Class,
-                            Name3 = data.Name3,
+                            Name3 = data.Name1,
                             BlockReason = data.BlockReason,
                             BPGroup = data.BPGroup,
                             Telephone1 = data.Telephone1,
@@ -110,7 +110,9 @@ namespace Mastera.Infrastructure.Repository
                                 : null,
 
                             TaxIdExpireOn = BuildExpireStatus(data.TaxIdValidTo),
-                            CommercialTaxIdExpireOn = BuildExpireStatus(data.CommercialIdValidTo)
+                            CommercialTaxIdExpireOn = BuildExpireStatus(data.CommercialIdValidTo),
+                            Companies = data.Companies,
+                            Industries = data.Industries,
                         };
         }
         public async Task<PaginatedResult<BusinessPartner>> GetPaginatedBusinessPartners

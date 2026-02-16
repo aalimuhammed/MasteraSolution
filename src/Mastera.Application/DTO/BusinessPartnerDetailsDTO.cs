@@ -20,5 +20,7 @@
         public DateOnly? CommercialIdValidTo { get; set; }
         public string? CommercialTaxIdExpireOn { get; set; }
         public string? Status { get; set; }
+        public string? Industries { get; set; }
+        public string? Companies { get; set; }
     }
 }
