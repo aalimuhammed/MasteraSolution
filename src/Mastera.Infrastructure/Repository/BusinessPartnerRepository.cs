@@ -243,9 +243,11 @@ namespace Mastera.Infrastructure.Repository
                 : $"{daysLeft} days left";
         }
 
-        public async Task<int> GetMaxCursorId(CancellationToken cancellationToken = default)
+        public async Task<int?> GetMaxCursorId(CancellationToken cancellationToken = default)
         {
-            return await _dbContext.BusinessPartners.MaxAsync(x => x.CursorId, cancellationToken);
+            return await _dbContext.BusinessPartners
+                      .Select(a => (int?)a.CursorId)
+                      .MaxAsync(cancellationToken);
         }
         public async Task<BusinessPartner?> GetByPartnerNumberWithDetailsAsync(
             string partnerId, CancellationToken cancellationToken = default)
@@ -294,6 +296,13 @@ namespace Mastera.Infrastructure.Repository
             {
                 existing.Industries.Add(item);
             }
+        }
+
+        public async Task<BusinessPartner?> GetBusinessPartnerByPartnerNumberAsync(string partnerNumber, CancellationToken cancellationToken = default)
+        {
+            return await _dbContext.BusinessPartners
+                .Where(x => x.PartnerNumber.ToLower().Trim() == partnerNumber.ToLower().Trim())
+                .FirstOrDefaultAsync(cancellationToken);
         }
     }
 }

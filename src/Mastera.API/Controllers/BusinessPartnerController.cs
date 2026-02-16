@@ -6,6 +6,7 @@ using Mastera.Application.DTO;
 using Mastera.Infrastructure.SAP.Dtos;
 using Mastera.Infrastructure.SAP.Mapping;
 using Microsoft.AspNetCore.Mvc;
+using System.Data;
 
 namespace Mastera.API.Controllers;
 
@@ -26,16 +27,24 @@ public class BusinessPartnerController : ControllerBase
            [FromBody] BusinessPartnerSyncDto request,
            CancellationToken cancellationToken)
     {
-        var command = new CreateBusinessPartnerCommand(request);
-
-        var result = await _mediator.SendCommandAsync<CreateBusinessPartnerCommand,bool>
-            (command, cancellationToken);
-
-        return Ok(new
+        try
         {
-            Message = "Business partners processed successfully",
-            Success = result
-        });
+            var command = new CreateBusinessPartnerCommand(request);
+
+            var result = await _mediator.SendCommandAsync<CreateBusinessPartnerCommand, bool>
+                (command, cancellationToken);
+
+            return Ok(new
+            {
+                Message = "Business partners created successfully",
+                Success = result
+            });
+        }
+        catch (DuplicateNameException ex)
+        {
+            return Conflict(ex.Message);
+        }
+       
     }
 
     [HttpGet("get-partners")]
