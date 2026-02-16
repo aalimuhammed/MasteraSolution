@@ -22,5 +22,6 @@ namespace Mastera.Application.Abstraction
         Task<BusinessPartner?> GetByPartnerNumberWithDetailsAsync(string partnerId, CancellationToken cancellationToken = default);
         void ReplaceChildCollections(BusinessPartner existing, BusinessPartner updated);
         Task<BusinessPartner?> GetBusinessPartnerByPartnerNumberAsync(string partnerNumber, CancellationToken cancellationToken = default);
+        void UpdateBusinessPartner(BusinessPartner businessPartner, CancellationToken cancellationToken = default);
     }
 }

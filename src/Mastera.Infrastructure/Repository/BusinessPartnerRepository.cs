@@ -194,7 +194,7 @@ namespace Mastera.Infrastructure.Repository
                                    .FirstOrDefaultAsync(bp => bp.Id == dto.BusinessPartnerId)!;
 
             businessPartner.FileName = fileName;
-            UpdateBusinessPartner(businessPartner, cancellationToken);
+            ChangeBusinessPartner(businessPartner, cancellationToken);
             return true;
         }
         public async Task<bool> UploadFileAsync
@@ -207,7 +207,7 @@ namespace Mastera.Infrastructure.Repository
 
             businessPartner.FileName = fileName;
             businessPartner.IsFileAttached = true;
-            UpdateBusinessPartner(businessPartner, cancellationToken);
+            ChangeBusinessPartner(businessPartner, cancellationToken);
             return true;
         }
         public async Task<string> GetUploadedFile
@@ -223,25 +223,7 @@ namespace Mastera.Infrastructure.Repository
 
             return fileName;
         }
-        private void UpdateBusinessPartner
-            (BusinessPartner businessPartner, CancellationToken cancellationToken = default)
-        {
-            _dbContext.BusinessPartners.Update(businessPartner);
-        }
-        private static string? BuildExpireStatus(DateTime? validTo)
-        {
-            if (!validTo.HasValue)
-                return null;
-
-            var today = DateOnly.FromDateTime(DateTime.Today);
-            var validToDate = DateOnly.FromDateTime(validTo.Value);
-
-            var daysLeft = validToDate.DayNumber - today.DayNumber;
-
-            return daysLeft < 0
-                ? "Expire"
-                : $"{daysLeft} days left";
-        }
+     
 
         public async Task<int?> GetMaxCursorId(CancellationToken cancellationToken = default)
         {
@@ -270,39 +252,94 @@ namespace Mastera.Infrastructure.Repository
         public void ReplaceChildCollections(BusinessPartner existing, BusinessPartner updated)
         {
             _dbContext.BusinessPartnerIdentifications
-                    .RemoveRange(existing.Identifications);
+                .RemoveRange(existing.Identifications);
 
             _dbContext.BusinessPartnerCompanies
-                    .RemoveRange(existing.Companies);
+                .RemoveRange(existing.Companies);
 
             _dbContext.BusinessPartnerIndustries
-                    .RemoveRange(existing.Industries);
+                .RemoveRange(existing.Industries);
 
-            existing.Identifications.Clear();
-            existing.Companies.Clear();
-            existing.Industries.Clear();
-
-            foreach (var item in updated.Identifications)
+            // Add Identifications
+            foreach (var id in updated.Identifications ?? Enumerable.Empty<BusinessPartnerIdentification>())
             {
-                existing.Identifications.Add(item);
+                var newId = new BusinessPartnerIdentification
+                {
+                    Id = Guid.CreateVersion7(),
+                    PartnerNumber = existing.PartnerNumber,
+                    IdentificationType = id.IdentificationType,
+                    IdentificationNumber = id.IdentificationNumber,
+                    Desc = id.Desc,
+                    EntryDate = id.EntryDate,
+                    ValidFrom = id.ValidFrom,
+                    ValidTo = id.ValidTo
+                };
+
+                _dbContext.Entry(newId).State = EntityState.Added;
+
+                existing.Identifications.Add(newId);
             }
 
-            foreach (var item in updated.Companies)
+            // Add Companies
+            foreach (var company in updated.Companies ?? Enumerable.Empty<BusinessPartnerCompany>())
             {
-                existing.Companies.Add(item);
+                var newC = new BusinessPartnerCompany
+                {
+                    PartnerNumber = existing.PartnerNumber,
+                    CompanyCode = company.CompanyCode
+                };
+
+                _dbContext.Entry(newC).State = EntityState.Added;
+
+                existing.Companies.Add(newC);
             }
 
-            foreach (var item in updated.Industries)
+            // Add Industries
+            foreach (var industry in updated.Industries ?? Enumerable.Empty<BusinessPartnerIndustry>())
             {
-                existing.Industries.Add(item);
+                var bI = new BusinessPartnerIndustry
+                {
+                    PartnerNumber = existing.PartnerNumber,
+                    Industry = industry.Industry,
+                    IndustryCode = industry.IndustryCode
+                };
+
+                _dbContext.Entry(bI).State = EntityState.Added;
+
+                existing.Industries.Add(bI);
             }
         }
-
-        public async Task<BusinessPartner?> GetBusinessPartnerByPartnerNumberAsync(string partnerNumber, CancellationToken cancellationToken = default)
+        public async Task<BusinessPartner?> GetBusinessPartnerByPartnerNumberAsync(
+            string partnerNumber, CancellationToken cancellationToken = default)
         {
             return await _dbContext.BusinessPartners
                 .Where(x => x.PartnerNumber.ToLower().Trim() == partnerNumber.ToLower().Trim())
                 .FirstOrDefaultAsync(cancellationToken);
+        }
+        public void UpdateBusinessPartner(
+            BusinessPartner businessPartner, CancellationToken cancellationToken = default)
+        {
+            ChangeBusinessPartner(businessPartner, cancellationToken);
+        }
+
+        private void ChangeBusinessPartner
+         (BusinessPartner businessPartner, CancellationToken cancellationToken = default)
+        {
+            _dbContext.BusinessPartners.Update(businessPartner);
+        }
+        private static string? BuildExpireStatus(DateTime? validTo)
+        {
+            if (!validTo.HasValue)
+                return null;
+
+            var today = DateOnly.FromDateTime(DateTime.Today);
+            var validToDate = DateOnly.FromDateTime(validTo.Value);
+
+            var daysLeft = validToDate.DayNumber - today.DayNumber;
+
+            return daysLeft < 0
+                ? "Expire"
+                : $"{daysLeft} days left";
         }
     }
 }

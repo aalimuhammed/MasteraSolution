@@ -36,7 +36,7 @@ public class BusinessPartnerController : ControllerBase
 
             return Ok(new
             {
-                Message = "Business partners created successfully",
+                Message = "Business partners created or updated successfully",
                 Success = result
             });
         }
