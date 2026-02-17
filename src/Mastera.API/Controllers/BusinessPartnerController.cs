@@ -24,7 +24,7 @@ public class BusinessPartnerController : ControllerBase
     }
 
     [HttpPost("sync")]
-   // [Authorize]
+    [Authorize]
     public async Task<IActionResult> SyncFromSap(
            [FromBody] BusinessPartnerSyncDto request,
            CancellationToken cancellationToken)
