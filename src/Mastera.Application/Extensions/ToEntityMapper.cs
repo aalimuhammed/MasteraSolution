@@ -37,9 +37,9 @@ namespace Mastera.Application.Extensions
                     IdentificationType = id.IdentificationType,
                     IdentificationNumber = id.IdentificationNumber,
                     Desc = string.IsNullOrWhiteSpace(id.Description) ? null : id.Description,
-                    EntryDate = ParseODataDate(id.EntryDate),
-                    ValidFrom = ParseODataDate(id.ValidFrom),
-                    ValidTo = ParseODataDate(id.ValidTo)
+                    EntryDate = id.EntryDate,
+                    ValidFrom = id.ValidFrom,
+                    ValidTo = id.ValidTo
                 });
             }
 
@@ -63,30 +63,6 @@ namespace Mastera.Application.Extensions
             }
 
             return bp;
-        }
-
-        private static DateTime? ParseODataDate(string raw)
-        {
-            if (string.IsNullOrWhiteSpace(raw)) return null;
-            var start = raw.IndexOf("Date(", StringComparison.OrdinalIgnoreCase);
-            if (start < 0) return null;
-            var open = raw.IndexOf('(', start);
-            var close = raw.IndexOf(')', open + 1);
-            if (open < 0 || close < 0) return null;
-            var num = raw.Substring(open + 1, close - open - 1);
-            if (long.TryParse(num, out var ms))
-            {
-                try
-                {
-                    return DateTimeOffset.FromUnixTimeMilliseconds(ms).UtcDateTime;
-                }
-                catch
-                {
-                    return null;
-                }
-            }
-
-            return null;
         }
     }
 }

@@ -77,15 +77,47 @@ namespace Mastera.Application.DTO
         [JsonProperty("Desc")]
         public string Description { get; set; } = string.Empty;
 
-
         [JsonProperty("EntryDate")]
-        public string? EntryDate { get; set; }
-        
+        public string? EntryDateRaw { get; set; }
+
         [JsonProperty("ValidDateFrom")]
-        public string? ValidFrom { get; set; }
-        
+        public string ValidFromRaw { get; set; } = string.Empty;
+
         [JsonProperty("ValidDateTo")]
-        public string? ValidTo { get; set; }
+        public string ValidToRaw { get; set; } = string.Empty;
+
+        [JsonIgnore]
+        public DateTime? EntryDate => ParseODataDate(EntryDateRaw);
+
+        [JsonIgnore]
+        public DateTime? ValidFrom => ParseODataDate(ValidFromRaw);
+
+        [JsonIgnore]
+        public DateTime? ValidTo => ParseODataDate(ValidToRaw);
+
+        private static DateTime? ParseODataDate(string? raw)
+        {
+            if (string.IsNullOrWhiteSpace(raw)) return null;
+            var start = raw.IndexOf("Date(", StringComparison.OrdinalIgnoreCase);
+            if (start < 0) return null;
+            var open = raw.IndexOf('(', start);
+            var close = raw.IndexOf(')', open + 1);
+            if (open < 0 || close < 0) return null;
+            var num = raw.Substring(open + 1, close - open - 1);
+            if (long.TryParse(num, out var ms))
+            {
+                try
+                {
+                    return DateTimeOffset.FromUnixTimeMilliseconds(ms).UtcDateTime;
+                }
+                catch
+                {
+                    return null;
+                }
+            }
+
+            return null;
+        }
     }
 
     public class BusinessPartnerCompanyDto
