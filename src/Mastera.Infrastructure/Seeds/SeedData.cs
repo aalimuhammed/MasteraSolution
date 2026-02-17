@@ -35,6 +35,15 @@ namespace Mastera.Infrastructure.Seeds
                            Password = BCrypt.Net.BCrypt.HashPassword("123456"),
                            Roles = SysUserRoles.Employee,
                            isActive = true
+                       },
+
+                       new SysUsers
+                       {
+                           FullName = "Amr Rafaat",
+                           Email = "amr.raafat@siac-construction.com",
+                           Password = BCrypt.Net.BCrypt.HashPassword("123456"),
+                           Roles = SysUserRoles.Admin,
+                           isActive = true
                        }
                   );
                 await context.SaveChangesAsync();

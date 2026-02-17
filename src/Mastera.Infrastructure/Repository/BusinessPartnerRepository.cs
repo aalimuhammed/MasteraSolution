@@ -21,6 +21,7 @@ namespace Mastera.Infrastructure.Repository
                     .Where(bp => bp.Id == id)
                     .Select(bp => new
                     {
+                        bp.PartnerNumber,
                         bp.Class,
                         bp.Name1,
                         bp.BlockReason,
@@ -31,8 +32,13 @@ namespace Mastera.Infrastructure.Repository
                         Address = bp.Street,
                         bp.TaxStatus,
                         TaxId = bp.SearchTerm1,
-                        CommercialTaxId = bp.SearchTerm2,
                         bp.Status,
+
+                        CommercialTaxId = bp.Identifications
+                            .Where(i =>
+                                i.IdentificationType == "CR ID")
+                            .Select(i => i.IdentificationNumber)
+                            .FirstOrDefault(),
 
                         TaxIdValidFrom = bp.Identifications
                             .Where(i =>
@@ -66,6 +72,28 @@ namespace Mastera.Infrastructure.Repository
                             .Select(i => i.ValidTo)
                             .FirstOrDefault(),
 
+                        VatId = bp.Identifications
+                            .Where(i =>
+                                i.IdentificationType == "VAT ID")
+                            .Select(i => i.IdentificationNumber)
+                            .FirstOrDefault(),
+
+                        VatIdValidFrom = bp.Identifications
+                            .Where(i =>
+                                i.IdentificationType == "VAT ID" &&
+                                i.ValidFrom != null)
+                            .OrderBy(i => i.ValidFrom)
+                            .Select(i => i.ValidFrom)
+                            .FirstOrDefault(),
+
+                        VatIdValidTo = bp.Identifications
+                            .Where(i =>
+                                i.IdentificationType == "VAT ID" &&
+                                i.ValidTo != null)
+                            .OrderByDescending(i => i.ValidTo)
+                            .Select(i => i.ValidTo)
+                            .FirstOrDefault(),
+
                         // Combine Companies
                         Companies = string.Join(",", bp.Companies.Select(c => c.CompanyCode)),
 
@@ -80,6 +108,7 @@ namespace Mastera.Infrastructure.Repository
 
                         return new BusinessPartnerDetailsDTO
                         {
+                            PartnerNumber = data.PartnerNumber,
                             Class = data.Class,
                             Name3 = data.Name1,
                             BlockReason = data.BlockReason,
@@ -91,6 +120,7 @@ namespace Mastera.Infrastructure.Repository
                             TaxStatus = data.TaxStatus,
                             TaxId = data.TaxId,
                             CommercialTaxId = data.CommercialTaxId,
+                            VatId = data.VatId,
                             Status = data.Status,
 
                             TaxIdValidFrom = data.TaxIdValidFrom.HasValue
@@ -109,12 +139,23 @@ namespace Mastera.Infrastructure.Repository
                                 ? DateOnly.FromDateTime(data.CommercialIdValidTo.Value)
                                 : null,
 
+                            VatIdValidFrom = data.VatIdValidFrom.HasValue
+                                     ? DateOnly.FromDateTime(data.VatIdValidFrom.Value)
+                                        : null,
+
+                            VatIdValidTo = data.VatIdValidTo.HasValue
+                                     ? DateOnly.FromDateTime(data.VatIdValidTo.Value)
+                                        : null,
+
                             TaxIdExpireOn = BuildExpireStatus(data.TaxIdValidTo),
                             CommercialTaxIdExpireOn = BuildExpireStatus(data.CommercialIdValidTo),
+                            VatIdExpireOn = BuildExpireStatus(data.VatIdValidTo),
+
                             Companies = data.Companies,
                             Industries = data.Industries,
                         };
         }
+
         public async Task<PaginatedResult<BusinessPartner>> GetPaginatedBusinessPartners
             (SearchRequest searchRequest, CancellationToken cancellationToken = default)
         {
@@ -185,6 +226,7 @@ namespace Mastera.Infrastructure.Repository
 
             return result;
         }
+
         public async Task<bool> UpdateExisitingFileAsync
             (string fileName, 
             BusinessPartnerUploadFileDTO dto, 
@@ -197,6 +239,7 @@ namespace Mastera.Infrastructure.Repository
             ChangeBusinessPartner(businessPartner, cancellationToken);
             return true;
         }
+
         public async Task<bool> UploadFileAsync
             (string fileName, 
             BusinessPartnerUploadFileDTO dto, 
@@ -210,6 +253,7 @@ namespace Mastera.Infrastructure.Repository
             ChangeBusinessPartner(businessPartner, cancellationToken);
             return true;
         }
+
         public async Task<string> GetUploadedFile
             (Guid businessPartnerId, CancellationToken cancellationToken = default)
         {
@@ -224,7 +268,6 @@ namespace Mastera.Infrastructure.Repository
             return fileName;
         }
      
-
         public async Task<int?> GetMaxCursorId(CancellationToken cancellationToken = default)
         {
             return await _dbContext.BusinessPartners
