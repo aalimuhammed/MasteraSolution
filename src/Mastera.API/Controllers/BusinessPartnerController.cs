@@ -5,6 +5,7 @@ using Mastera.Application.CQRS.Query;
 using Mastera.Application.DTO;
 using Mastera.Infrastructure.SAP.Dtos;
 using Mastera.Infrastructure.SAP.Mapping;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System.Data;
 
@@ -23,6 +24,7 @@ public class BusinessPartnerController : ControllerBase
     }
 
     [HttpPost("sync")]
+   // [Authorize]
     public async Task<IActionResult> SyncFromSap(
            [FromBody] BusinessPartnerSyncDto request,
            CancellationToken cancellationToken)

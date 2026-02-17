@@ -78,22 +78,13 @@ namespace Mastera.Application.DTO
         public string Description { get; set; } = string.Empty;
 
         [JsonProperty("EntryDate")]
-        public string? EntryDateRaw { get; set; }
+        public DateTime EntryDate { get; set; }  // Direct mapping to DateTime
 
         [JsonProperty("ValidDateFrom")]
-        public string ValidFromRaw { get; set; } = string.Empty;
+        public DateTime ValidFrom { get; set; }
 
         [JsonProperty("ValidDateTo")]
-        public string ValidToRaw { get; set; } = string.Empty;
-
-        [JsonIgnore]
-        public DateTime? EntryDate => ParseODataDate(EntryDateRaw);
-
-        [JsonIgnore]
-        public DateTime? ValidFrom => ParseODataDate(ValidFromRaw);
-
-        [JsonIgnore]
-        public DateTime? ValidTo => ParseODataDate(ValidToRaw);
+        public DateTime ValidTo { get; set; }
 
         private static DateTime? ParseODataDate(string? raw)
         {
