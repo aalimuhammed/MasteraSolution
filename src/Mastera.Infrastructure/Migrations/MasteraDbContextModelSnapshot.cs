@@ -66,6 +66,14 @@ namespace Mastera.Infrastructure.Migrations
                         .HasColumnType("tinyint(1)")
                         .HasColumnName("is_file_attached");
 
+                    b.Property<bool>("IsInsertedFromSAP")
+                        .HasColumnType("tinyint(1)")
+                        .HasColumnName("is_inserted_from_sap");
+
+                    b.Property<bool>("IsUpdatedFromSAP")
+                        .HasColumnType("tinyint(1)")
+                        .HasColumnName("is_updated_from_sap");
+
                     b.Property<string>("Name1")
                         .IsRequired()
                         .HasColumnType("longtext")

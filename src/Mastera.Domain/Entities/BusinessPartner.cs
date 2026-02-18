@@ -34,7 +34,8 @@ namespace Mastera.Domain.Entities
         public string? TaxStatus { get; set; } = string.Empty;
         public string? Status { get; set; } = string.Empty;
         public bool IsFileAttached { get; set; } = false;
-
+        public bool IsInsertedFromSAP { get; set; } = false;
+        public bool IsUpdatedFromSAP { get; set; } = false ;
         // === Navigation ===
         public List<BusinessPartnerIdentification> Identifications { get; set; } = new();
         public List<BusinessPartnerCompany> Companies { get; set; } = new();

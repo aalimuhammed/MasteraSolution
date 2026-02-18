@@ -46,6 +46,7 @@ namespace Mastera.Application.CQRS.Command.Handlers
                 existing.TaxStatus = updatedEntity.TaxStatus;
                 existing.Status = updatedEntity.Status;
                 existing.Class = updatedEntity.Class;
+                existing.IsUpdatedFromSAP = true;
 
                 _businessPartnerRepository.ReplaceChildCollections(existing, updatedEntity);
             }
@@ -60,6 +61,7 @@ namespace Mastera.Application.CQRS.Command.Handlers
                 }
 
                 updatedEntity.CursorId = (int)(maxCursor + 1);
+                updatedEntity.IsInsertedFromSAP = true;
 
                 await _businessPartnerRepository
                     .AddAsync(updatedEntity, cancellationToken);
