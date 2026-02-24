@@ -29,7 +29,7 @@ namespace Mastera.Application.CQRS.Command.Handlers
                 
                 var fileName = await _businessPartnerRepository.GetUploadedFile(dto.BusinessPartnerId, cancellationToken);
                 
-                _fileServices.DeleteFile("Attachments" , fileName);
+                _fileServices.DeleteFile("attachments" , fileName);
 
                 var newFileName = await _fileServices.SaveAttachmentAsync(
                     dto.Attachments,
