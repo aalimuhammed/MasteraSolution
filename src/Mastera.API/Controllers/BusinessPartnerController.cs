@@ -145,7 +145,7 @@ public class BusinessPartnerController : ControllerBase
         if (string.IsNullOrWhiteSpace(fileName))
             return BadRequest("Filename is required.");
 
-        var uploadsPath = Path.Combine(_environment.WebRootPath, "Attachments");
+        var uploadsPath = Path.Combine(_environment.WebRootPath, "attachments");
         var fullPath = Path.Combine(uploadsPath, fileName);
 
         if (!System.IO.File.Exists(fullPath))
