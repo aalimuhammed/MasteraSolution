@@ -103,57 +103,57 @@ namespace Mastera.Infrastructure.Repository
                     .AsNoTracking()
                     .FirstOrDefaultAsync(cancellationToken);
 
-                        if (data == null)
-                            return null;
+            if (data == null)
+                return null;
 
-                        return new BusinessPartnerDetailsDTO
-                        {
-                            PartnerNumber = data.PartnerNumber,
-                            Class = data.Class,
-                            Name3 = data.Name1,
-                            BlockReason = data.BlockReason,
-                            BPGroup = data.BPGroup,
-                            Telephone1 = data.Telephone1,
-                            Telephone2 = data.Telephone2,
-                            FaxNumber = data.FaxNumber,
-                            Address = data.Address,
-                            TaxStatus = data.TaxStatus,
-                            TaxId = data.TaxId,
-                            CommercialTaxId = data.CommercialTaxId,
-                            VatId = data.VatId,
-                            Status = data.Status,
+            return new BusinessPartnerDetailsDTO
+            {
+                PartnerNumber = data.PartnerNumber,
+                Class = data.Class,
+                Name3 = data.Name1,
+                BlockReason = data.BlockReason,
+                BPGroup = data.BPGroup,
+                Telephone1 = data.Telephone1,
+                Telephone2 = data.Telephone2,
+                FaxNumber = data.FaxNumber,
+                Address = data.Address,
+                TaxStatus = data.TaxStatus,
+                TaxId = data.TaxId,
+                CommercialTaxId = data.CommercialTaxId,
+                VatId = data.VatId,
+                Status = data.Status,
 
-                            TaxIdValidFrom = data.TaxIdValidFrom.HasValue
-                                ? DateOnly.FromDateTime(data.TaxIdValidFrom.Value)
-                                : null,
+                TaxIdValidFrom = data.TaxIdValidFrom.HasValue
+                    ? DateOnly.FromDateTime(data.TaxIdValidFrom.Value)
+                    : null,
 
-                            TaxIdValidTo = data.TaxIdValidTo.HasValue
-                                ? DateOnly.FromDateTime(data.TaxIdValidTo.Value)
-                                : null,
+                TaxIdValidTo = data.TaxIdValidTo.HasValue
+                    ? DateOnly.FromDateTime(data.TaxIdValidTo.Value)
+                    : null,
 
-                            CommercialIdValidFrom = data.CommercialIdValidFrom.HasValue
-                                ? DateOnly.FromDateTime(data.CommercialIdValidFrom.Value)
-                                : null,
+                CommercialIdValidFrom = data.CommercialIdValidFrom.HasValue
+                    ? DateOnly.FromDateTime(data.CommercialIdValidFrom.Value)
+                    : null,
 
-                            CommercialIdValidTo = data.CommercialIdValidTo.HasValue
-                                ? DateOnly.FromDateTime(data.CommercialIdValidTo.Value)
-                                : null,
+                CommercialIdValidTo = data.CommercialIdValidTo.HasValue
+                    ? DateOnly.FromDateTime(data.CommercialIdValidTo.Value)
+                    : null,
 
-                            VatIdValidFrom = data.VatIdValidFrom.HasValue
-                                     ? DateOnly.FromDateTime(data.VatIdValidFrom.Value)
-                                        : null,
+                VatIdValidFrom = data.VatIdValidFrom.HasValue
+                         ? DateOnly.FromDateTime(data.VatIdValidFrom.Value)
+                            : null,
 
-                            VatIdValidTo = data.VatIdValidTo.HasValue
-                                     ? DateOnly.FromDateTime(data.VatIdValidTo.Value)
-                                        : null,
+                VatIdValidTo = data.VatIdValidTo.HasValue
+                         ? DateOnly.FromDateTime(data.VatIdValidTo.Value)
+                            : null,
 
-                            TaxIdExpireOn = BuildExpireStatus(data.TaxIdValidTo),
-                            CommercialTaxIdExpireOn = BuildExpireStatus(data.CommercialIdValidTo),
-                            VatIdExpireOn = BuildExpireStatus(data.VatIdValidTo),
+                TaxIdExpireOn = BuildExpireStatus(data.TaxIdValidTo),
+                CommercialTaxIdExpireOn = BuildExpireStatus(data.CommercialIdValidTo),
+                VatIdExpireOn = BuildExpireStatus(data.VatIdValidTo),
 
-                            Companies = data.Companies,
-                            Industries = data.Industries,
-                        };
+                Companies = data.Companies,
+                Industries = data.Industries,
+            };
         }
 
         public async Task<PaginatedResult<BusinessPartner>> GetPaginatedBusinessPartners
@@ -228,8 +228,8 @@ namespace Mastera.Infrastructure.Repository
         }
 
         public async Task<bool> UpdateExisitingFileAsync
-            (string fileName, 
-            BusinessPartnerUploadFileDTO dto, 
+            (string fileName,
+            BusinessPartnerUploadFileDTO dto,
             CancellationToken cancellationToken = default)
         {
             var businessPartner = await _dbContext.BusinessPartners
@@ -241,8 +241,8 @@ namespace Mastera.Infrastructure.Repository
         }
 
         public async Task<bool> UploadFileAsync
-            (string fileName, 
-            BusinessPartnerUploadFileDTO dto, 
+            (string fileName,
+            BusinessPartnerUploadFileDTO dto,
             CancellationToken cancellationToken = default)
         {
             var businessPartner = await _dbContext.BusinessPartners
@@ -267,7 +267,7 @@ namespace Mastera.Infrastructure.Repository
 
             return fileName;
         }
-     
+
         public async Task<int?> GetMaxCursorId(CancellationToken cancellationToken = default)
         {
             return await _dbContext.BusinessPartners
@@ -290,7 +290,7 @@ namespace Mastera.Infrastructure.Repository
 
         public async Task AddAsync(BusinessPartner businessPartner, CancellationToken cancellationToken = default)
         {
-            await _dbContext.BusinessPartners .AddAsync(businessPartner, cancellationToken);
+            await _dbContext.BusinessPartners.AddAsync(businessPartner, cancellationToken);
         }
         public void ReplaceChildCollections(BusinessPartner existing, BusinessPartner updated)
         {
@@ -364,6 +364,89 @@ namespace Mastera.Infrastructure.Repository
         {
             ChangeBusinessPartner(businessPartner, cancellationToken);
         }
+        public async Task<List<BusinessPartnerExcelDTO>> GenerateExcelForBusinessPartners
+            (ExcelExportDTO searchRequest, CancellationToken cancellationToken = default)
+        {
+            var query = _dbContext.BusinessPartners.AsQueryable();
+
+            if (!string.IsNullOrWhiteSpace(searchRequest.IndustryName))
+            {
+                query = query.Where(a => a.Indicator == searchRequest.IndustryName);
+            }
+
+            if (!string.IsNullOrWhiteSpace(searchRequest.VendorName))
+            {
+                query = query.Where(a =>
+                             a.Name1 == searchRequest.VendorName ||
+                             a.Name2 == searchRequest.VendorName
+                         );
+            }
+
+            if (!string.IsNullOrWhiteSpace(searchRequest.SAPCode))
+            {
+                query = query.Where(a => a.PartnerNumber == searchRequest.SAPCode);
+            }
+
+            if (!string.IsNullOrWhiteSpace(searchRequest.CompanyCode))
+            {
+                query = query.Include(a => a.Companies)
+                             .Where(a => a.Companies.Any(c => c.CompanyCode == searchRequest.CompanyCode));
+            }
+
+            if (!string.IsNullOrWhiteSpace(searchRequest.Industry))
+            {
+                query = query.Include(a => a.Industries)
+                             .Where(a => a.Industries.Any(c => c.IndustryCode == searchRequest.Industry));
+            }
+
+            if (!string.IsNullOrWhiteSpace(searchRequest.TaxId))
+            {
+                query = query.Where(a => a.SearchTerm1 == searchRequest.TaxId);
+            }
+
+            if (searchRequest.BlockedOnly.HasValue && searchRequest.BlockedOnly.Value == true)
+            {
+                query = query.Where(a => a.Status == "Blocked");
+            }
+
+            query = query.OrderBy(p => p.CursorId);
+
+            var excelRowsQuery = from bp in query
+                                 from id in bp.Identifications.DefaultIfEmpty()
+                                 from comp in bp.Companies.DefaultIfEmpty()
+                                 from ind in bp.Industries.DefaultIfEmpty()
+                                 select new BusinessPartnerExcelDTO
+                                 {
+                                     SAPCode = bp.PartnerNumber,
+                                     Name1 = bp.Name1,
+                                     Name2 = bp.Name2,
+                                     SearchTerm1 = bp.SearchTerm1,
+                                     BlockReason = bp.BlockReason,
+                                     Street = bp.Street,
+                                     Phone1 = bp.Phone1,
+                                     Phone2 = bp.Phone2,
+                                     Class = bp.Class,
+                                     Indicator = bp.Indicator,
+                                     Status = bp.Status,
+
+                                     IdentificationType = id != null ? id.IdentificationType : null,
+                                     IdentificationNumber = id != null ? id.IdentificationNumber : null,
+                                     Description = id != null ? id.Desc : null,
+                                     ValidFrom = id != null ? id.ValidFrom : null,
+                                     ValidTo = id != null ? id.ValidTo : null,
+
+                                     CompanyCode = comp != null ? comp.CompanyCode : null,
+                                     CompanyName = comp != null ? GetCompanyName(comp.CompanyCode) : null,
+
+                                     Industry = ind != null ? ind.Industry : null
+                                 };
+
+            var excelRows = await excelRowsQuery
+                            .AsNoTracking()
+                            .ToListAsync(cancellationToken);
+
+            return excelRows;
+        }
 
         private void ChangeBusinessPartner
          (BusinessPartner businessPartner, CancellationToken cancellationToken = default)
@@ -384,5 +467,41 @@ namespace Mastera.Infrastructure.Repository
                 ? "Expire"
                 : $"{daysLeft} days left";
         }
+        private static string GetCompanyName(string companyCode)
+        {
+            return companyCode != null && CompanyMap.TryGetValue(companyCode, out var name)
+                ? name
+                : "Unknown Company";
+        }
+
+        private static readonly Dictionary<string, string> CompanyMap = new()
+        {
+                { "B100", "Wajhat Advanced Arch." },
+                { "B200", "Fit Interiors" },
+                { "B300", "Engineering New Cities Co" },
+                { "B400", "Edge Eng for specialized" },
+                { "BH01", "SIAC H.for Build Mat&Supp" },
+                { "C100", "SIAC Construction" },
+                { "C101", "Qatar Branch" },
+                { "C102", "Yemen Branch" },
+                { "C103", "SIAC International Contra" },
+                { "C104", "SIAC Solutions" },
+                { "C200", "Edge Construction & Indus" },
+                { "C300", "STEEL TEC - Enginerring" },
+                { "C400", "Integrated Real Estate De" },
+                { "CH01", "SIAC Holding for Eng&Cons" },
+                { "D100", "Pyramids Development Indu" },
+                { "D200", "Pyramids Zona Franca Egyp" },
+                { "D300", "Polaris International Ind" },
+                { "D400", "Bonyan For Investment & D" },
+                { "D500", "Group Real Estate Develop" },
+                { "D600", "Gulf of Suez Development" },
+                { "D700", "Siac Assets & Facilities" },
+                { "D710", "Siac Facilities Managemen" },
+                { "D800", "SIAC Developments" },
+                { "DH01", "SIAC H.for Develop&Manage" },
+                { "K300", "Tripple Ten Company" },
+                { "SIAC", "SIAC H.for Fi.Investments" }
+          };
     }
 }

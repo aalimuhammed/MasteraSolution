@@ -302,6 +302,14 @@ namespace Mastera.Infrastructure.Migrations
                         .HasColumnType("varchar(255)")
                         .HasColumnName("password");
 
+                    b.Property<DateTime?>("ResetPasswordExpires")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("reset_password_expires");
+
+                    b.Property<string>("ResetPasswordToken")
+                        .HasColumnType("longtext")
+                        .HasColumnName("reset_password_token");
+
                     b.Property<int>("Roles")
                         .HasMaxLength(20)
                         .HasColumnType("int")

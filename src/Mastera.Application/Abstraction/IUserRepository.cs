@@ -6,9 +6,10 @@ namespace Mastera.Application.Abstraction
 {
     public interface IUserRepository
     {
-        Task<SysUsers> FindAsync(
+        Task<SysUsers?> FindAsync(
                 Expression<Func<SysUsers, bool>> predicate,
                 CancellationToken cancellationToken = default);
         Task<bool> Registeration(SysUserCreationDTO sysUserCreationDTO, CancellationToken cancellationToken = default);
+        Task UpdateAsync(SysUsers sysUser, CancellationToken cancellationToken = default);
     }
 }

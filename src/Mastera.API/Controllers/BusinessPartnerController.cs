@@ -131,7 +131,7 @@ public class BusinessPartnerController : ControllerBase
     }
 
     [HttpGet("view-file/{id}")]
-    public async Task<IActionResult> DownloadAttachedFile(Guid id , CancellationToken cancellationToken)
+    public async Task<IActionResult> DownloadAttachedFile(Guid id, CancellationToken cancellationToken)
     {
         var query = new GetFileNameByIdForBusinessPartnerQuery(id);
 
@@ -139,6 +139,24 @@ public class BusinessPartnerController : ControllerBase
           (query, cancellationToken);
 
         return DownloadFile(fileName);
+    }
+
+    [HttpGet("generate-excel")]
+    public async Task<IActionResult> GenerateExcel(
+        [FromQuery] ExcelExportDTO excelExportDTO,
+        CancellationToken cancellationToken)
+    {
+        var command = new GenerateExcelForBusinessPartnerCommand(excelExportDTO);
+
+        var file = await _mediator.SendCommandAsync<GenerateExcelForBusinessPartnerCommand, byte[]>
+          (command, cancellationToken);
+
+        return File(
+           file,
+           "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+           "BusinessPartners.xlsx"
+       );
+
     }
     private IActionResult DownloadFile(string fileName)
     {

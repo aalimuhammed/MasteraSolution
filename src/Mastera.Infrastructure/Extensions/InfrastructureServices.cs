@@ -32,6 +32,7 @@ namespace Mastera.Infrastructure.Extensions
                 .LogTo(Console.WriteLine, LogLevel.Information));
 
             services.Configure<EmailSettings>(configuration.GetSection("EmailSettings"));
+            services.Configure<URLS>(configuration.GetSection("URLS"));
 
             services.AddScoped<IBusinessPartnerRepository, BusinessPartnerRepository>();
             services.AddScoped<IUserRepository ,  UserRepository>();
@@ -42,6 +43,8 @@ namespace Mastera.Infrastructure.Extensions
             services.AddScoped<IEmailServices, EmailServices>();
 
             services.AddSingleton<IJWTGenerator, JWTGenerator>();
+            services.AddSingleton<IExcelExportService, ExcelExportService>();
+            services.AddSingleton<IURLServices, URLServices>();
             //services.AddTransient<IPasswordService, PasswordServices>();
 
             var jwtSection = configuration.GetSection("JwtSettings");
@@ -65,7 +68,7 @@ namespace Mastera.Infrastructure.Extensions
             });
             services.AddAuthorization();
 
-            var attachmentFolder = Path.Combine(contentRootPath, "Attachments");
+            var attachmentFolder = Path.Combine(contentRootPath, "attachments");
             Directory.CreateDirectory(attachmentFolder);
 
             return services;

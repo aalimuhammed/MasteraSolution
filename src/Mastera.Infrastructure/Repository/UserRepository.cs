@@ -27,6 +27,11 @@ namespace Mastera.Infrastructure.Repository
 
             return await query.FirstOrDefaultAsync(cancellationToken);
         }
+        public async Task UpdateAsync(SysUsers sysUser, CancellationToken cancellationToken = default)
+        {
+            _dbContext.SysUsers.Update(sysUser);
+            await Task.CompletedTask;
+        }
         public async Task<bool> Login(
             string email, string password, CancellationToken cancellationToken = default)
         {

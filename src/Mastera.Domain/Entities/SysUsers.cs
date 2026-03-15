@@ -11,5 +11,7 @@ namespace Mastera.Domain.Entities
         public string CompanyCode { get; set; } = string.Empty;
         public SysUserRoles Roles { get; set; }
         public bool isActive { get; set; } = false;
+        public string? ResetPasswordToken { get; set; }
+        public DateTime? ResetPasswordExpires { get; set; }
     }
 }

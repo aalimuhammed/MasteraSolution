@@ -9,19 +9,34 @@ namespace Mastera.Application.Abstraction
         Task<PaginatedResult<BusinessPartner>> GetPaginatedBusinessPartners(
         SearchRequest searchRequest,
         CancellationToken cancellationToken = default);
+
+        Task<List<BusinessPartnerExcelDTO>> GenerateExcelForBusinessPartners(
+            ExcelExportDTO excelExportDTO, CancellationToken cancellationToken = default);
+
         Task<BusinessPartnerDetailsDTO> GetBusinessPartnerDetailsById
             (Guid id, CancellationToken cancellationToken = default);
+
         Task<bool> UploadFileAsync(string fileName, BusinessPartnerUploadFileDTO dto, 
             CancellationToken cancellationToken = default);
+
         Task<string> GetUploadedFile(Guid businessPartnerId, 
             CancellationToken cancellationToken = default);
+
         Task<bool> UpdateExisitingFileAsync(string fileName , BusinessPartnerUploadFileDTO dto, 
             CancellationToken cancellationToken = default);
+
         Task<int?> GetMaxCursorId(CancellationToken cancellationToken = default);
+
         Task AddAsync(BusinessPartner businessPartner, CancellationToken cancellationToken = default);
-        Task<BusinessPartner?> GetByPartnerNumberWithDetailsAsync(string partnerId, CancellationToken cancellationToken = default);
+
+        Task<BusinessPartner?> GetByPartnerNumberWithDetailsAsync
+            (string partnerId, CancellationToken cancellationToken = default);
+
         void ReplaceChildCollections(BusinessPartner existing, BusinessPartner updated);
-        Task<BusinessPartner?> GetBusinessPartnerByPartnerNumberAsync(string partnerNumber, CancellationToken cancellationToken = default);
+
+        Task<BusinessPartner?> GetBusinessPartnerByPartnerNumberAsync
+            (string partnerNumber, CancellationToken cancellationToken = default);
+
         void UpdateBusinessPartner(BusinessPartner businessPartner, CancellationToken cancellationToken = default);
     }
 }
