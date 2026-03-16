@@ -26,6 +26,16 @@ namespace Mastera.Application.CQRS.Query.Handlers
             {
                 throw new ValidationException("Email or Password cannot be empty");
             }
+
+            var notverifyedEmail = await _userRepository.FindAsync(
+             x => x.Email == request.Email && !x.isActive,
+             cancellationToken);
+
+            if(notverifyedEmail != null && _passwordServices.VerifyPassword(request.Password, notverifyedEmail.Password))
+            {
+                throw new ValidationException("Your email is not verified yet and pending approval");
+            }
+
             var sysUser = await _userRepository.FindAsync(
                 x => x.Email == request.Email && x.isActive,
                 cancellationToken);

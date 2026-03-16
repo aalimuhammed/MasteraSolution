@@ -4,6 +4,7 @@ using Mastera.Application.CQRS.Query;
 using Mastera.Application.DTO;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using System.ComponentModel.DataAnnotations;
 
 namespace Mastera.API.Controllers
 {
@@ -22,10 +23,23 @@ namespace Mastera.API.Controllers
         [HttpPost("login")]
         public async Task<ActionResult<LoginResponseDTO>> Login([FromBody] LoginSysUsersQuery command , CancellationToken cancellationToken)
         {
-            var result = await _mediator.SendQueryAsync<LoginSysUsersQuery , LoginResponseDTO>(
-                command , cancellationToken);
+            try
+            {
 
-            return Ok(result);
+                var result = await _mediator.SendQueryAsync<LoginSysUsersQuery, LoginResponseDTO>(
+                    command, cancellationToken);
+
+                return Ok(result);
+            }
+            catch (ValidationException ex)
+            {
+                return Unauthorized(new
+                {
+                    success = false,
+                    message = ex.Message
+                });
+            }
+
         }
 
         [HttpPost("createnewUser")]
