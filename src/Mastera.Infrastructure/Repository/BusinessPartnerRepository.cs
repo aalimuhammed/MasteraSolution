@@ -367,83 +367,103 @@ namespace Mastera.Infrastructure.Repository
         public async Task<List<BusinessPartnerExcelDTO>> GenerateExcelForBusinessPartners
             (ExcelExportDTO searchRequest, CancellationToken cancellationToken = default)
         {
-            var query = _dbContext.BusinessPartners.AsQueryable();
+            var query = _dbContext.BusinessPartners
+                      .AsNoTracking()
+                      .AsQueryable();
 
+            // Basic filters
             if (!string.IsNullOrWhiteSpace(searchRequest.IndustryName))
             {
-                query = query.Where(a => a.Indicator == searchRequest.IndustryName);
+                query = query.Where(bp => bp.Indicator == searchRequest.IndustryName);
             }
 
             if (!string.IsNullOrWhiteSpace(searchRequest.VendorName))
             {
-                query = query.Where(a =>
-                             a.Name1 == searchRequest.VendorName ||
-                             a.Name2 == searchRequest.VendorName
-                         );
+                query = query.Where(bp =>
+                    bp.Name1 == searchRequest.VendorName ||
+                    bp.Name2 == searchRequest.VendorName);
             }
 
             if (!string.IsNullOrWhiteSpace(searchRequest.SAPCode))
             {
-                query = query.Where(a => a.PartnerNumber == searchRequest.SAPCode);
-            }
-
-            if (!string.IsNullOrWhiteSpace(searchRequest.CompanyCode))
-            {
-                query = query.Include(a => a.Companies)
-                             .Where(a => a.Companies.Any(c => c.CompanyCode == searchRequest.CompanyCode));
-            }
-
-            if (!string.IsNullOrWhiteSpace(searchRequest.Industry))
-            {
-                query = query.Include(a => a.Industries)
-                             .Where(a => a.Industries.Any(c => c.IndustryCode == searchRequest.Industry));
+                query = query.Where(bp => bp.PartnerNumber == searchRequest.SAPCode);
             }
 
             if (!string.IsNullOrWhiteSpace(searchRequest.TaxId))
             {
-                query = query.Where(a => a.SearchTerm1 == searchRequest.TaxId);
+                query = query.Where(bp => bp.SearchTerm1 == searchRequest.TaxId);
             }
 
-            if (searchRequest.BlockedOnly.HasValue && searchRequest.BlockedOnly.Value == true)
+            if (searchRequest.BlockedOnly == true)
             {
-                query = query.Where(a => a.Status == "Blocked");
+                query = query.Where(bp => bp.Status == "Blocked");
             }
 
-            query = query.OrderBy(p => p.CursorId);
+            // Navigation filters (existence)
+            if (!string.IsNullOrWhiteSpace(searchRequest.CompanyCode))
+            {
+                var companyCode = searchRequest.CompanyCode.Trim();
 
-            var excelRowsQuery = from bp in query
-                                 from id in bp.Identifications.DefaultIfEmpty()
-                                 from comp in bp.Companies.DefaultIfEmpty()
-                                 from ind in bp.Industries.DefaultIfEmpty()
-                                 select new BusinessPartnerExcelDTO
-                                 {
-                                     SAPCode = bp.PartnerNumber,
-                                     Name1 = bp.Name1,
-                                     Name2 = bp.Name2,
-                                     SearchTerm1 = bp.SearchTerm1,
-                                     BlockReason = bp.BlockReason,
-                                     Street = bp.Street,
-                                     Phone1 = bp.Phone1,
-                                     Phone2 = bp.Phone2,
-                                     Class = bp.Class,
-                                     Indicator = bp.Indicator,
-                                     Status = bp.Status,
+                query = query.Where(bp =>
+                    bp.Companies.Any(c => c.CompanyCode == companyCode));
+            }
 
-                                     IdentificationType = id != null ? id.IdentificationType : null,
-                                     IdentificationNumber = id != null ? id.IdentificationNumber : null,
-                                     Description = id != null ? id.Desc : null,
-                                     ValidFrom = id != null ? id.ValidFrom : null,
-                                     ValidTo = id != null ? id.ValidTo : null,
+            if (!string.IsNullOrWhiteSpace(searchRequest.Industry))
+            {
+                var industryCode = searchRequest.Industry.Trim();
 
-                                     CompanyCode = comp != null ? comp.CompanyCode : null,
-                                     CompanyName = comp != null ? GetCompanyName(comp.CompanyCode) : null,
+                query = query.Where(bp =>
+                    bp.Industries.Any(i => i.IndustryCode == industryCode));
+            }
 
-                                     Industry = ind != null ? ind.Industry : null
-                                 };
+            var excelRows = await query
+                .OrderBy(bp => bp.CursorId)
 
-            var excelRows = await excelRowsQuery
-                            .AsNoTracking()
-                            .ToListAsync(cancellationToken);
+                // Company join with filter
+                .SelectMany(bp =>
+                    bp.Companies
+                        .Where(c => string.IsNullOrEmpty(searchRequest.CompanyCode)
+                                    || c.CompanyCode == searchRequest.CompanyCode)
+                        .DefaultIfEmpty(),
+                    (bp, comp) => new { bp, comp })
+
+                // Industry join with filter
+                .SelectMany(x =>
+                    x.bp.Industries
+                        .Where(i => string.IsNullOrEmpty(searchRequest.Industry)
+                                    || i.IndustryCode == searchRequest.Industry)
+                        .DefaultIfEmpty(),
+                    (x, ind) => new { x.bp, x.comp, ind })
+
+                // Identification join
+                .SelectMany(x =>
+                    x.bp.Identifications.DefaultIfEmpty(),
+                    (x, id) => new BusinessPartnerExcelDTO
+                    {
+                        SAPCode = x.bp.PartnerNumber,
+                        Name1 = x.bp.Name1,
+                        Name2 = x.bp.Name2,
+                        SearchTerm1 = x.bp.SearchTerm1,
+                        BlockReason = x.bp.BlockReason,
+                        Street = x.bp.Street,
+                        Phone1 = x.bp.Phone1,
+                        Phone2 = x.bp.Phone2,
+                        Class = x.bp.Class,
+                        Indicator = x.bp.Indicator,
+                        Status = x.bp.Status,
+
+                        IdentificationType = id != null ? id.IdentificationType : null,
+                        IdentificationNumber = id != null ? id.IdentificationNumber : null,
+                        Description = id != null ? id.Desc : null,
+                        ValidFrom = id != null ? id.ValidFrom : null,
+                        ValidTo = id != null ? id.ValidTo : null,
+
+                        CompanyCode = x.comp != null ? x.comp.CompanyCode : null,
+                        CompanyName = x.comp != null ? GetCompanyName(x.comp.CompanyCode) : null,
+
+                        Industry = x.ind != null ? x.ind.Industry : null
+                    })
+                .ToListAsync(cancellationToken);
 
             return excelRows;
         }
