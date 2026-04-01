@@ -37,6 +37,12 @@ namespace Mastera.Application.Abstraction
         Task<BusinessPartner?> GetBusinessPartnerByPartnerNumberAsync
             (string partnerNumber, CancellationToken cancellationToken = default);
 
+        Task<CountDTO> GetNumbersOfVendorsBasedOnCompanyStatusAndCategoryAsync(
+            string companyCode , 
+            string category , 
+            string status, 
+            CancellationToken cancellationToken = default);
+
         void UpdateBusinessPartner(BusinessPartner businessPartner, CancellationToken cancellationToken = default);
     }
 }

@@ -487,6 +487,59 @@ namespace Mastera.Infrastructure.Repository
                 ? "Expire"
                 : $"{daysLeft} days left";
         }
+
+        public async Task<CountDTO> GetNumbersOfVendorsBasedOnCompanyStatusAndCategoryAsync(
+            string? companyCode,
+            string? category,
+            string? status,
+            CancellationToken cancellationToken = default)
+        {
+            var baseQuery = _dbContext.BusinessPartners.AsQueryable();
+
+            if (!string.IsNullOrWhiteSpace(companyCode))
+            {
+                baseQuery = baseQuery.Where(x => x.Companies.Any(c =>
+                    c.CompanyCode != null &&
+                    c.CompanyCode.Trim().ToLower() == companyCode.Trim().ToLower()));
+            }
+
+            if (!string.IsNullOrWhiteSpace(category))
+            {
+                baseQuery = baseQuery.Where(x => x.Industries.Any(i =>
+                    i.IndustryCode != null &&
+                    i.IndustryCode.Trim().ToLower() == category.Trim().ToLower()));
+            }
+
+            var companyCodeQuery = baseQuery;
+            var categoryQuery = baseQuery;
+
+            var blockedQuery = baseQuery.Where(x => x.Status != null &&
+                                                     x.Status.Trim().ToLower() == "blocked");
+
+            var activeQuery = baseQuery.Where(x => x.Status != null &&
+                                                    x.Status.Trim().ToLower() == "active");
+
+            //if (!string.IsNullOrWhiteSpace(status))
+            //{
+            //    companyCodeQuery = companyCodeQuery.Where(x => x.Status != null &&
+            //                                                    x.Status.Trim().ToLower() == status.Trim().ToLower());
+            //    categoryQuery = categoryQuery.Where(x => x.Status != null &&
+            //                                              x.Status.Trim().ToLower() == status.Trim().ToLower());
+            //}
+
+            var countByCompanyCode = await companyCodeQuery.CountAsync(cancellationToken);
+            var countByCategory = await categoryQuery.CountAsync(cancellationToken);
+            var countByBlockedStatus = await blockedQuery.CountAsync(cancellationToken);
+            var countByActiveStatus = await activeQuery.CountAsync(cancellationToken);
+
+            return new CountDTO
+            {
+                CountByCompanyCode = countByCompanyCode,
+                CountByCategory = countByCategory,
+                CountByBlockedStatus = countByBlockedStatus,
+                CountByActiveStatus = countByActiveStatus
+            };
+        }
         private static string GetCompanyName(string companyCode)
         {
             return companyCode != null && CompanyMap.TryGetValue(companyCode, out var name)

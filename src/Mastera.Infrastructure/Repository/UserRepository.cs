@@ -32,19 +32,6 @@ namespace Mastera.Infrastructure.Repository
             _dbContext.SysUsers.Update(sysUser);
             await Task.CompletedTask;
         }
-        public async Task<bool> Login(
-            string email, string password, CancellationToken cancellationToken = default)
-        {
-            var userExist = await _dbContext.SysUsers
-                                .Where(x => x.Email == email && x.Password == password)
-                                .FirstOrDefaultAsync(cancellationToken);
-
-            if (userExist is null)
-            {
-                return false;
-            }
-            return true;
-        }
         public async Task<bool> Registeration(
             SysUserCreationDTO sysUserCreationDTO, CancellationToken cancellationToken = default)
         {

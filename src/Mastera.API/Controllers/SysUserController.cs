@@ -13,7 +13,6 @@ namespace Mastera.API.Controllers
     public class SysUserController : ControllerBase
     {
         private readonly IMediator _mediator;
-
         public SysUserController(IMediator mediator)
         {
             _mediator = mediator;
@@ -21,7 +20,9 @@ namespace Mastera.API.Controllers
 
         [AllowAnonymous]
         [HttpPost("login")]
-        public async Task<ActionResult<LoginResponseDTO>> Login([FromBody] LoginSysUsersQuery command , CancellationToken cancellationToken)
+        public async Task<ActionResult<LoginResponseDTO>> Login(
+            [FromBody] LoginSysUsersQuery command ,
+            CancellationToken cancellationToken)
         {
             try
             {

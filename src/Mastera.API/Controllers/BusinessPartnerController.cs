@@ -65,15 +65,6 @@ public class BusinessPartnerController : ControllerBase
     public async Task<IActionResult> GetBusinessPartnerDetailsById
         (Guid id , CancellationToken cancellationToken)
     {
-        try
-        {
-
-        }
-        catch (Exception)
-        {
-
-            throw;
-        }
         var query = new GetBusinessPartnerDetailsByIdQuery(id);
         
         var result = await _mediator.SendQueryAsync<GetBusinessPartnerDetailsByIdQuery, 
@@ -156,7 +147,17 @@ public class BusinessPartnerController : ControllerBase
            "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
            "BusinessPartners.xlsx"
        );
+    }
 
+    [HttpGet("count")]
+    public async Task<IActionResult> GetBusinessPartnersCount(
+        [FromQuery] GetNumbersOfVendorsBasedOnCompanyStatusAndCategoryQuery getNumbersOfVendorsBasedOnCompanyStatusAndCategoryQuery,
+        CancellationToken cancellationToken)
+    {
+        var count = await _mediator.SendQueryAsync<GetNumbersOfVendorsBasedOnCompanyStatusAndCategoryQuery , CountDTO>
+          (getNumbersOfVendorsBasedOnCompanyStatusAndCategoryQuery, cancellationToken);
+
+        return Ok(count);
     }
     private IActionResult DownloadFile(string fileName)
     {
