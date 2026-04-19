@@ -29,6 +29,30 @@ namespace Mastera.Infrastructure.Services
                 throw new Exception("An Error Occurred when deleting a file", ex.InnerException);
             }
         }
+
+        public IEnumerable<string> GetAllFiles(string folderName)
+        {
+            if (string.IsNullOrWhiteSpace(folderName))
+                return Enumerable.Empty<string>();
+
+            try
+            {
+                var folderPath = Path.Combine(_environment.WebRootPath, folderName);
+
+                if (!Directory.Exists(folderPath))
+                    return Enumerable.Empty<string>();
+
+                var files = Directory.GetFiles(folderPath)
+                                     .Select(Path.GetFileName);
+
+                return files!;
+            }
+            catch (Exception ex)
+            {
+                throw new Exception("An error occurred while reading files from the folder.", ex);
+            }
+        }
+
         public async Task<string> SaveAttachmentAsync
             (IFormFile attachment, string folderName, CancellationToken cancellationToken)
         {

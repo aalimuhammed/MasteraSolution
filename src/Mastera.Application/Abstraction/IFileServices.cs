@@ -6,5 +6,6 @@ namespace Mastera.Application.Abstraction
     {
         Task<string> SaveAttachmentAsync(IFormFile attachment, string folderName, CancellationToken cancellationToken);
         void DeleteFile(string folderName, string fileName);
+        IEnumerable<string> GetAllFiles(string folderName);
     }
 }

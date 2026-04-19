@@ -3,8 +3,6 @@ using Mastera.Application.Common.Mediator;
 using Mastera.Application.CQRS.Command;
 using Mastera.Application.CQRS.Query;
 using Mastera.Application.DTO;
-using Mastera.Infrastructure.SAP.Dtos;
-using Mastera.Infrastructure.SAP.Mapping;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System.Data;
@@ -47,35 +45,6 @@ public class BusinessPartnerController : ControllerBase
             return Conflict(ex.Message);
         }
        
-    }
-
-    [HttpGet("get-partners")]
-    public async Task<IActionResult> GetBusinessPartners
-        ([FromQuery]SearchRequest searchRequest , CancellationToken cancellationToken)
-    {
-        var query = new GetBusinessPartnerPaginatedHeaderQuery(searchRequest);
-        
-        var result = await _mediator.SendQueryAsync<GetBusinessPartnerPaginatedHeaderQuery,
-            PaginatedResult<BusinessHeaderDTO>>(query , cancellationToken);
-        
-        return Ok(result);
-    }
-
-    [HttpGet("get-partner-details/{id}")]
-    public async Task<IActionResult> GetBusinessPartnerDetailsById
-        (Guid id , CancellationToken cancellationToken)
-    {
-        var query = new GetBusinessPartnerDetailsByIdQuery(id);
-        
-        var result = await _mediator.SendQueryAsync<GetBusinessPartnerDetailsByIdQuery, 
-            BusinessPartnerDetailsDTO>(query , cancellationToken);
-        
-        if (result == null)
-        {
-            return NotFound();
-        }
-
-        return Ok(result);
     }
 
     [HttpPost("upload-file")]
@@ -121,6 +90,45 @@ public class BusinessPartnerController : ControllerBase
         return Ok("File Updated successfully.");
     }
 
+    [HttpPost("uploadfiles")]
+    public async Task<IActionResult> UploadFilesForBusinessPartners(
+      CancellationToken cancellationToken)
+    {
+        var result = await _mediator.SendCommandAsync<UploadAllFilesCommands, bool>
+          (new UploadAllFilesCommands(), cancellationToken);
+
+        return Ok(result);
+    }
+
+    [HttpGet("get-partners")]
+    public async Task<IActionResult> GetBusinessPartners
+        ([FromQuery] SearchRequest searchRequest, CancellationToken cancellationToken)
+    {
+        var query = new GetBusinessPartnerPaginatedHeaderQuery(searchRequest);
+
+        var result = await _mediator.SendQueryAsync<GetBusinessPartnerPaginatedHeaderQuery,
+            PaginatedResult<BusinessHeaderDTO>>(query, cancellationToken);
+
+        return Ok(result);
+    }
+
+    [HttpGet("get-partner-details/{id}")]
+    public async Task<IActionResult> GetBusinessPartnerDetailsById
+        (Guid id, CancellationToken cancellationToken)
+    {
+        var query = new GetBusinessPartnerDetailsByIdQuery(id);
+
+        var result = await _mediator.SendQueryAsync<GetBusinessPartnerDetailsByIdQuery,
+            BusinessPartnerDetailsDTO>(query, cancellationToken);
+
+        if (result == null)
+        {
+            return NotFound();
+        }
+
+        return Ok(result);
+    }
+
     [HttpGet("view-file/{id}")]
     public async Task<IActionResult> DownloadAttachedFile(Guid id, CancellationToken cancellationToken)
     {
@@ -154,10 +162,44 @@ public class BusinessPartnerController : ControllerBase
         [FromQuery] GetNumbersOfVendorsBasedOnCompanyStatusAndCategoryQuery getNumbersOfVendorsBasedOnCompanyStatusAndCategoryQuery,
         CancellationToken cancellationToken)
     {
-        var count = await _mediator.SendQueryAsync<GetNumbersOfVendorsBasedOnCompanyStatusAndCategoryQuery , CountDTO>
+        var count = await _mediator.SendQueryAsync<GetNumbersOfVendorsBasedOnCompanyStatusAndCategoryQuery, CountDTO>
           (getNumbersOfVendorsBasedOnCompanyStatusAndCategoryQuery, cancellationToken);
 
         return Ok(count);
+    }
+
+    [HttpGet("countExpire")]
+    public async Task<IActionResult> GetExpiredBusinessPartnersCount(
+    CancellationToken cancellationToken)
+    {
+        var query = new GetBusinessPartnersExpirationQuery();
+
+        var countExpire = await _mediator.SendQueryAsync<
+            GetBusinessPartnersExpirationQuery,
+            ExpiredCountLastHundredDaysDTO>
+        (query, cancellationToken);
+
+        return Ok(countExpire);
+    }
+
+    [HttpGet("get-expiring-soon")]
+    [ProducesResponseType(typeof(FileContentResult), StatusCodes.Status200OK)]
+    [Produces("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")]
+    public async Task<IActionResult> GetBusinessPartnerExpiredSoon(
+           CancellationToken cancellationToken)
+    {
+        var query = new GetBusinessPartnersThatExpireSoonQuery();
+
+        var businessPartnerExpireSoon = await _mediator.SendQueryAsync<
+            GetBusinessPartnersThatExpireSoonQuery,
+            byte[]>
+        (query, cancellationToken);
+
+        return File(
+           businessPartnerExpireSoon,
+           "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+           "BusinessPartnersExpireSoon.xlsx"
+       );
     }
     private IActionResult DownloadFile(string fileName)
     {

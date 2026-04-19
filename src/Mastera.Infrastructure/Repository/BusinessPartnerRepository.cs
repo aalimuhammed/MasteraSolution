@@ -36,13 +36,13 @@ namespace Mastera.Infrastructure.Repository
 
                         CommercialTaxId = bp.Identifications
                             .Where(i =>
-                                i.IdentificationType == "CR ID")
+                                i.IdentificationType.ToUpper() == "CR ID")
                             .Select(i => i.IdentificationNumber)
                             .FirstOrDefault(),
 
                         TaxIdValidFrom = bp.Identifications
                             .Where(i =>
-                                i.IdentificationType == "Tax ID" &&
+                                i.IdentificationType.ToUpper() == "TAX ID" &&
                                 i.ValidFrom != null)
                             .OrderBy(i => i.ValidFrom)
                             .Select(i => i.ValidFrom)
@@ -50,7 +50,7 @@ namespace Mastera.Infrastructure.Repository
 
                         TaxIdValidTo = bp.Identifications
                             .Where(i =>
-                                i.IdentificationType == "Tax ID" &&
+                                i.IdentificationType.ToUpper() == "TAX ID" &&
                                 i.ValidTo != null)
                             .OrderByDescending(i => i.ValidTo)
                             .Select(i => i.ValidTo)
@@ -58,7 +58,7 @@ namespace Mastera.Infrastructure.Repository
 
                         CommercialIdValidFrom = bp.Identifications
                             .Where(i =>
-                                i.IdentificationType == "CR ID" &&
+                                i.IdentificationType.ToUpper() == "CR ID" &&
                                 i.ValidFrom != null)
                             .OrderBy(i => i.ValidFrom)
                             .Select(i => i.ValidFrom)
@@ -66,7 +66,7 @@ namespace Mastera.Infrastructure.Repository
 
                         CommercialIdValidTo = bp.Identifications
                             .Where(i =>
-                                i.IdentificationType == "CR ID" &&
+                                i.IdentificationType.ToUpper() == "CR ID" &&
                                 i.ValidTo != null)
                             .OrderByDescending(i => i.ValidTo)
                             .Select(i => i.ValidTo)
@@ -74,13 +74,13 @@ namespace Mastera.Infrastructure.Repository
 
                         VatId = bp.Identifications
                             .Where(i =>
-                                i.IdentificationType == "VAT ID")
+                                i.IdentificationType.ToUpper() == "VAT ID")
                             .Select(i => i.IdentificationNumber)
                             .FirstOrDefault(),
 
                         VatIdValidFrom = bp.Identifications
                             .Where(i =>
-                                i.IdentificationType == "VAT ID" &&
+                                i.IdentificationType.ToUpper() == "VAT ID" &&
                                 i.ValidFrom != null)
                             .OrderBy(i => i.ValidFrom)
                             .Select(i => i.ValidFrom)
@@ -88,7 +88,7 @@ namespace Mastera.Infrastructure.Repository
 
                         VatIdValidTo = bp.Identifications
                             .Where(i =>
-                                i.IdentificationType == "VAT ID" &&
+                                i.IdentificationType.ToUpper() == "VAT ID" &&
                                 i.ValidTo != null)
                             .OrderByDescending(i => i.ValidTo)
                             .Select(i => i.ValidTo)
@@ -248,7 +248,7 @@ namespace Mastera.Infrastructure.Repository
             var businessPartner = await _dbContext.BusinessPartners
                                     .FirstOrDefaultAsync(bp => bp.Id == dto.BusinessPartnerId)!;
 
-            businessPartner.FileName = fileName;
+            businessPartner!.FileName = fileName;
             businessPartner.IsFileAttached = true;
             ChangeBusinessPartner(businessPartner, cancellationToken);
             return true;
@@ -468,26 +468,30 @@ namespace Mastera.Infrastructure.Repository
             return excelRows;
         }
 
-        private void ChangeBusinessPartner
-         (BusinessPartner businessPartner, CancellationToken cancellationToken = default)
+        public async Task<BusinessPartner> GetBusinessPartnerByTaxId(string taxId, CancellationToken cancellationToken = default)
         {
-            _dbContext.BusinessPartners.Update(businessPartner);
-        }
-        private static string? BuildExpireStatus(DateTime? validTo)
-        {
-            if (!validTo.HasValue)
+            if (string.IsNullOrWhiteSpace(taxId))
                 return null;
 
-            var today = DateOnly.FromDateTime(DateTime.Today);
-            var validToDate = DateOnly.FromDateTime(validTo.Value);
+            var normalizedTaxId = taxId.Trim().ToLower();
 
-            var daysLeft = validToDate.DayNumber - today.DayNumber;
-
-            return daysLeft < 0
-                ? "Expire"
-                : $"{daysLeft} days left";
+            return await _dbContext.BusinessPartners
+                .FirstOrDefaultAsync(bp =>
+                    bp.SearchTerm1 != null &&
+                    bp.SearchTerm1.ToLower() == normalizedTaxId,
+                    cancellationToken);
         }
 
+        public bool UploadFileForBusinessPartner(
+            string fileName,
+            BusinessPartner businessPartner,
+            CancellationToken cancellationToken = default)
+        {
+            businessPartner.FileName = fileName;
+            businessPartner.IsFileAttached = true;
+            ChangeBusinessPartner(businessPartner, cancellationToken);
+            return true;
+        }
         public async Task<CountDTO> GetNumbersOfVendorsBasedOnCompanyStatusAndCategoryAsync(
             string? companyCode,
             string? category,
@@ -519,13 +523,6 @@ namespace Mastera.Infrastructure.Repository
             var activeQuery = baseQuery.Where(x => x.Status != null &&
                                                     x.Status.Trim().ToLower() == "active");
 
-            //if (!string.IsNullOrWhiteSpace(status))
-            //{
-            //    companyCodeQuery = companyCodeQuery.Where(x => x.Status != null &&
-            //                                                    x.Status.Trim().ToLower() == status.Trim().ToLower());
-            //    categoryQuery = categoryQuery.Where(x => x.Status != null &&
-            //                                              x.Status.Trim().ToLower() == status.Trim().ToLower());
-            //}
 
             var countByCompanyCode = await companyCodeQuery.CountAsync(cancellationToken);
             var countByCategory = await categoryQuery.CountAsync(cancellationToken);
@@ -540,11 +537,94 @@ namespace Mastera.Infrastructure.Repository
                 CountByActiveStatus = countByActiveStatus
             };
         }
+        public async Task<ExpiredCountLastHundredDaysDTO> GetExpiringInNextHundredDaysAsync(
+            CancellationToken cancellationToken = default)
+        {
+            var today = DateOnly.FromDateTime(DateTime.Today);
+            var toDate = today.AddDays(100);
+
+            var data = await _dbContext.BusinessPartners
+                .Include(bp => bp.Identifications)
+                .ToListAsync(cancellationToken);
+
+            var result = new ExpiredCountLastHundredDaysDTO
+            {
+                CommercialExpiredCount = data.Count(bp =>
+                    bp.Identifications.Any(i =>
+                        i.IdentificationType.ToUpper() == "CR ID" &&
+                        i.ValidTo != null &&
+                        DateOnly.FromDateTime(i.ValidTo.Value) >= today &&
+                        DateOnly.FromDateTime(i.ValidTo.Value) <= toDate)),
+
+                TaxIdExpiredCount = data.Count(bp =>
+                    bp.Identifications.Any(i =>
+                        i.IdentificationType.ToUpper() == "TAX ID" &&
+                        i.ValidTo != null &&
+                        DateOnly.FromDateTime(i.ValidTo.Value) >= today &&
+                        DateOnly.FromDateTime(i.ValidTo.Value) <= toDate)),
+
+                VATExpiredCount = data.Count(bp =>
+                    bp.Identifications.Any(i =>
+                        i.IdentificationType.ToUpper() == "VAT ID" &&
+                        i.ValidTo != null &&
+                        DateOnly.FromDateTime(i.ValidTo.Value) >= today &&
+                        DateOnly.FromDateTime(i.ValidTo.Value) <= toDate))
+            };
+
+            return result;
+        }
+
+        public async Task<List<BusinessPartnerExpiringSoonDto>> GetBusinessPartnerExpiringSoonAsync(
+            CancellationToken cancellationToken = default)
+        {
+            var today = DateOnly.FromDateTime(DateTime.Today);
+            var toDate = today.AddDays(100);
+
+            var data = await _dbContext.BusinessPartners
+                .Include(bp => bp.Identifications)
+                .ToListAsync(cancellationToken);
+
+            var result = data
+                    .SelectMany(bp => bp.Identifications
+                        .Where(i =>
+                            i.ValidTo != null &&
+                            DateOnly.FromDateTime(i.ValidTo.Value) >= today &&
+                            DateOnly.FromDateTime(i.ValidTo.Value) <= toDate)
+                        .Select(i => new BusinessPartnerExpiringSoonDto
+                        {
+                            Name = bp.Name1,
+                            SapCode = bp.PartnerNumber,
+                            IdentificationType = i.IdentificationType,
+                            ExpireOn = BuildExpireStatus(i.ValidTo)!
+                        }))
+                    .ToList();
+
+            return result;
+        }
         private static string GetCompanyName(string companyCode)
         {
             return companyCode != null && CompanyMap.TryGetValue(companyCode, out var name)
                 ? name
                 : "Unknown Company";
+        }
+        private void ChangeBusinessPartner
+        (BusinessPartner businessPartner, CancellationToken cancellationToken = default)
+        {
+            _dbContext.BusinessPartners.Update(businessPartner);
+        }
+        private static string? BuildExpireStatus(DateTime? validTo)
+        {
+            if (!validTo.HasValue)
+                return null;
+
+            var today = DateOnly.FromDateTime(DateTime.Today);
+            var validToDate = DateOnly.FromDateTime(validTo.Value);
+
+            var daysLeft = validToDate.DayNumber - today.DayNumber;
+
+            return daysLeft < 0
+                ? "Expire"
+                : $"{daysLeft} days left";
         }
 
         private static readonly Dictionary<string, string> CompanyMap = new()

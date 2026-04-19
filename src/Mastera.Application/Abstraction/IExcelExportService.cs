@@ -3,5 +3,5 @@
 namespace Mastera.Application.Abstraction;
 public interface IExcelExportService
 {
-    byte[] ExportToExcelAsync(IEnumerable<BusinessPartnerExcelDTO> data);
+    Task<byte[]> ExportToExcelAsync<T>(IEnumerable<T> data) where T : class;
 }

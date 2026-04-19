@@ -21,7 +21,7 @@ namespace Mastera.Application.CQRS.Command.Handlers
             var businessPartners = await _businessPartnerRepository.GenerateExcelForBusinessPartners(
                 request.ExcelExportDTO, cancellationToken);
 
-            var excelFile = _excelExportService.ExportToExcelAsync(businessPartners);
+            var excelFile = await _excelExportService.ExportToExcelAsync(businessPartners);
             return excelFile;
         }
     }

@@ -23,13 +23,11 @@ namespace Mastera.Application.CQRS.Command.Handlers
         {
             var dto = request.BusinessPartnerUploadFileDTO;
 
-            // 1️⃣ Save file first (NO transaction)
             var fileName = await _fileServices
                 .SaveAttachmentAsync(dto.Attachments, "attachments", cancellationToken);
 
             try
             {
-                // 2️⃣ Start transaction only for DB work
                 await _unitOfWork.BeginTransactionAsync(cancellationToken);
 
                 await _businessPartnerRepository
@@ -44,7 +42,6 @@ namespace Mastera.Application.CQRS.Command.Handlers
             {
                 await _unitOfWork.RollbackTransactionAsync(cancellationToken);
 
-                // Clean up file if DB fails
                 _fileServices.DeleteFile("attachments", fileName);
 
                 throw;
