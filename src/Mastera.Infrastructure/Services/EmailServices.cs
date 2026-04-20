@@ -22,7 +22,8 @@ namespace Mastera.Infrastructure.Services
         public async Task<bool> SendEmailAsync(
             string toEmail, 
             string subject, 
-            string body, 
+            string body,
+            bool ccIncluded,
             CancellationToken cancellationToken = default)
         {
             try
@@ -30,6 +31,12 @@ namespace Mastera.Infrastructure.Services
                 var message = new MimeMessage();
                 message.From.Add(new MailboxAddress(_emailSettings.DisplayName, _emailSettings.Mail));
                 message.To.Add(new MailboxAddress("", toEmail));
+
+                if (ccIncluded)
+                {
+                    message.Cc.Add(new MailboxAddress("", "abdelrahman.ali@siac-construction.com"));
+                    message.Cc.Add(new MailboxAddress("", "karim.mousa@siac-construction.com"));
+                }
                 message.Subject = subject;
 
                 var bodyBuilder = new BodyBuilder

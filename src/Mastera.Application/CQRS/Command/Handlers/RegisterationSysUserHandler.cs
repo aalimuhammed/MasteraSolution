@@ -37,11 +37,21 @@ namespace Mastera.Application.CQRS.Command.Handlers
             var registered = await _userRepository.Registeration(userToCreate, cancellationToken);
             
             await _unitOfWork.SaveChangesAsync(cancellationToken);
-            
-            _ = _emailServices.SendEmailAsync(
+
+            var emailBody = $@"
+            Dear {dto.FullName},
+
+            Please be informed that your account has been successfully created .
+
+            Kindly note that your account is currently pending approval. You will be notified once it has been reviewed and activated by the administrator.
+
+            Thank you for your patience.";
+
+            await _emailServices.SendEmailAsync(
                 userToCreate.Email,
                 "Mastera Account Created",
-                "Your Account has been created and not active yet to activate please contact IT Applications Support Team" , 
+                emailBody, 
+                true,
                 cancellationToken);
 
             return registered;

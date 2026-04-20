@@ -4,7 +4,9 @@
     {
         Task<bool> SendEmailAsync(
                 string toEmail,
-                string subject, string body,
+                string subject, 
+                string body,
+                bool ccIncluded,
                 CancellationToken cancellationToken = default);
     }
 }
