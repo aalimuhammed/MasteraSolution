@@ -171,10 +171,12 @@ namespace Mastera.Infrastructure.Repository
 
             if (!string.IsNullOrWhiteSpace(searchRequest.VendorName))
             {
+                var vendorName = searchRequest.VendorName.ToLower();
+
                 query = query.Where(a =>
-                             a.Name1 == searchRequest.VendorName ||
-                             a.Name2 == searchRequest.VendorName
-                         );
+                    a.Name1.ToLower().Contains(vendorName) ||
+                    a.Name2.ToLower().Contains(vendorName)
+                );
             }
 
             if (!string.IsNullOrWhiteSpace(searchRequest.SAPCode))
