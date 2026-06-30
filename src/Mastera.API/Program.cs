@@ -47,6 +47,7 @@ catch (Exception ex)
 }
 
 app.UseHttpsRedirection();
+
 app.UseCors(policy => policy.AllowAnyHeader()
                                     .AllowAnyMethod()
                                     .SetIsOriginAllowed(origin => true)

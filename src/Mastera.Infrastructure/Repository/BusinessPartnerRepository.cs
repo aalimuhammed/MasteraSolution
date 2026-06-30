@@ -470,7 +470,7 @@ namespace Mastera.Infrastructure.Repository
             return excelRows;
         }
 
-        public async Task<BusinessPartner> GetBusinessPartnerByTaxId(string taxId, CancellationToken cancellationToken = default)
+        public async Task<BusinessPartner?> GetBusinessPartnerByTaxId(string taxId, CancellationToken cancellationToken = default)
         {
             if (string.IsNullOrWhiteSpace(taxId))
                 return null;
@@ -480,7 +480,8 @@ namespace Mastera.Infrastructure.Repository
             return await _dbContext.BusinessPartners
                 .FirstOrDefaultAsync(bp =>
                     bp.SearchTerm1 != null &&
-                    bp.SearchTerm1.ToLower() == normalizedTaxId,
+                    bp.SearchTerm1.ToLower() == normalizedTaxId &&
+                    !bp.IsFileAttached,
                     cancellationToken);
         }
 

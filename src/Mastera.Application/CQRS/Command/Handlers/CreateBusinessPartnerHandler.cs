@@ -1,7 +1,6 @@
 ﻿using Mastera.Application.Abstraction;
 using Mastera.Application.Common.Mediator;
 using Mastera.Application.Extensions;
-using System.Data;
 
 namespace Mastera.Application.CQRS.Command.Handlers
 {
